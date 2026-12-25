@@ -1,0 +1,24 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '.github/**'
+      - '**/*.md'
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'Optional release note'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  apk_release:
+    uses: Anamol-yadav7061/Master-Automation-Android/.github/workflows/apk-release-reusable.yml@main
+    secrets: inherit
+    with:
+      note: ${{ github.event.inputs.note || '' }}
