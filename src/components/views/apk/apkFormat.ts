@@ -1,3 +1,5 @@
+import { buildPublicRouteUrl } from '@/src/core/apiConfig';
+
 export function formatApkBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -23,8 +25,7 @@ export function formatApkDate(iso: string): string {
 }
 
 export function buildPublicAppUrl(slug: string): string {
-  if (typeof window === 'undefined') return `/apps/${encodeURIComponent(slug)}`;
-  return `${window.location.origin}/apps/${encodeURIComponent(slug)}`;
+  return buildPublicRouteUrl(`apps/${encodeURIComponent(slug)}`);
 }
 
 export function apkStatusMeta(status: string): {

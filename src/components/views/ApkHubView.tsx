@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { apkHubApi, getApkHubToken } from '@/src/services/apkHubApi';
+import { resolveApiUrl } from '@/src/core/apiConfig';
 import type { ApkAppDetail, ApkAppSummary } from '@/src/types/apkHub';
 import { apkStatusMeta, formatApkBytes, formatApkDate } from './apk/apkFormat';
 import { ApkDashboardTab } from './apk/ApkDashboardTab';
@@ -333,7 +334,7 @@ export function ApkHubView({
                         <div className="flex items-start gap-3">
                           <div className="w-12 h-12 rounded-xl border border-[#E4E4E7] dark:border-[#292929] bg-[#F4F4F5] dark:bg-[#0D0D0D] overflow-hidden flex items-center justify-center shrink-0">
                             {app.iconUrl ? (
-                              <img src={app.iconUrl} alt={`${app.name} icon`} className="w-full h-full object-cover" />
+                              <img src={resolveApiUrl(app.iconUrl)} alt={`${app.name} icon`} className="w-full h-full object-cover" />
                             ) : (
                               <Package className="w-6 h-6 text-[#38BDF8]" />
                             )}
@@ -426,7 +427,7 @@ export function ApkHubView({
                     <div className="flex items-start gap-4 min-w-0">
                       <div className="w-20 h-20 rounded-2xl border border-[#E4E4E7] dark:border-[#292929] bg-[#F4F4F5] dark:bg-[#0D0D0D] overflow-hidden flex items-center justify-center shrink-0">
                         {detail.iconUrl ? (
-                          <img src={detail.iconUrl} alt={`${detail.name} icon`} className="w-full h-full object-cover" />
+                          <img src={resolveApiUrl(detail.iconUrl)} alt={`${detail.name} icon`} className="w-full h-full object-cover" />
                         ) : (
                           <Package className="w-9 h-9 text-[#38BDF8]" />
                         )}
@@ -455,7 +456,7 @@ export function ApkHubView({
                     <div className="flex flex-wrap items-center gap-2">
                       {detail.latestVersion ? (
                         <a
-                          href={detail.latestVersion.downloadUrl}
+                          href={resolveApiUrl(detail.latestVersion.downloadUrl)}
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#38BDF8] text-[#080808] text-xs font-semibold hover:bg-[#38BDF8]/90 transition-colors"
                         >
                           <Download className="w-4 h-4" />
@@ -558,7 +559,7 @@ export function ApkHubView({
                       {detail.screenshots.map((shot) => (
                         <img
                           key={shot.id}
-                          src={shot.url}
+                          src={resolveApiUrl(shot.url)}
                           alt={`${detail.name} screenshot`}
                           className="h-72 w-auto rounded-lg border border-[#E4E4E7] dark:border-[#292929] object-cover shrink-0"
                         />
@@ -695,7 +696,7 @@ export function ApkHubView({
                             <td className="px-5 py-3">
                               <div className="flex items-center gap-2">
                                 <a
-                                  href={ver.downloadUrl}
+                                  href={resolveApiUrl(ver.downloadUrl)}
                                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#E4E4E7] dark:border-[#292929] hover:border-[#38BDF8] font-medium"
                                 >
                                   <Download className="w-3 h-3" />

@@ -22,9 +22,10 @@ import type {
 } from '@/src/types/mediaOsint';
 import type { DetectedSymbol } from '@/src/types/visual';
 import { getAuthHeaders, notifyIfAuthRequired } from './authToken';
+import { parseJsonOrThrow, sentoolFetch } from '@/src/core/apiConfig';
 
 async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const res = await sentoolFetch(url, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -32,24 +33,7 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
       ...(init?.headers ?? {}),
     },
   });
-  const text = await res.text();
-  let parsed: unknown = {};
-  if (text) {
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      parsed = { error: text };
-    }
-  }
-  notifyIfAuthRequired(res.status, parsed);
-  if (!res.ok) {
-    const msg =
-      typeof parsed === 'object' && parsed !== null && 'error' in parsed
-        ? String((parsed as { error: string }).error)
-        : `Request failed (${res.status})`;
-    throw new Error(msg);
-  }
-  return parsed as T;
+  return parseJsonOrThrow<T>(res, url, notifyIfAuthRequired);
 }
 
 export const mediaOsintApi = {
@@ -61,7 +45,7 @@ export const mediaOsintApi = {
   listVideos: () => apiJson<{ videos: MediaVideoRecord[] }>('/api/media/videos'),
   getVideo: (id: string) => apiJson<{ video: MediaVideoRecord }>(`/api/media/videos/${encodeURIComponent(id)}`),
   uploadVideoFile: async (file: File): Promise<{ video: MediaVideoRecord }> => {
-    const res = await fetch('/api/media/videos/upload', {
+    const res = await sentoolFetch('/api/media/videos/upload', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/octet-stream',
@@ -71,11 +55,13 @@ export const mediaOsintApi = {
       },
       body: file,
     });
-    const text = await res.text();
-    const parsed = text ? (JSON.parse(text) as { video?: MediaVideoRecord; error?: string }) : {};
-    notifyIfAuthRequired(res.status, parsed);
-    if (!res.ok || !parsed.video) {
-      throw new Error(parsed.error || `Upload failed (${res.status})`);
+    const parsed = await parseJsonOrThrow<{ video?: MediaVideoRecord; error?: string }>(
+      res,
+      '/api/media/videos/upload',
+      notifyIfAuthRequired
+    );
+    if (!parsed.video) {
+      throw new Error(parsed.error || 'Video upload failed.');
     }
     return { video: parsed.video };
   },
@@ -296,7 +282,7 @@ export const mediaOsintApi = {
     }>(`/api/pcap/captures/${encodeURIComponent(id)}${suffix}`);
   },
   uploadPcap: async (file: File): Promise<{ capture: PcapCaptureRecord }> => {
-    const res = await fetch('/api/pcap/upload', {
+    const res = await sentoolFetch('/api/pcap/upload', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/octet-stream',
@@ -305,11 +291,13 @@ export const mediaOsintApi = {
       },
       body: file,
     });
-    const text = await res.text();
-    const parsed = text ? (JSON.parse(text) as { capture?: PcapCaptureRecord; error?: string }) : {};
-    notifyIfAuthRequired(res.status, parsed);
-    if (!res.ok || !parsed.capture) {
-      throw new Error(parsed.error || `PCAP upload failed (${res.status})`);
+    const parsed = await parseJsonOrThrow<{ capture?: PcapCaptureRecord; error?: string }>(
+      res,
+      '/api/pcap/upload',
+      notifyIfAuthRequired
+    );
+    if (!parsed.capture) {
+      throw new Error(parsed.error || 'PCAP upload failed.');
     }
     return { capture: parsed.capture };
   },

@@ -11,6 +11,7 @@ import type {
   VisualTab,
 } from '@/src/types/visual';
 import { visualApi } from '@/src/services/visualApi';
+import { resolveApiUrl } from '@/src/core/apiConfig';
 import { ImageCanvas } from './visual/ImageCanvas';
 import { OverviewTab } from './visual/OverviewTab';
 import { OcrTab } from './visual/OcrTab';
@@ -364,7 +365,7 @@ export function VisualIntelligenceView({
                   className="flex items-center gap-2.5 text-left cursor-pointer"
                 >
                   <img
-                    src={img.previewUrl}
+                    src={resolveApiUrl(img.previewUrl)}
                     alt={img.fileName}
                     className="w-9 h-9 object-cover rounded border border-[#E4E4E7] dark:border-[#292929] bg-[#080808]"
                   />
@@ -416,7 +417,7 @@ export function VisualIntelligenceView({
         <div className="space-y-6">
           {/* Interactive Image Canvas */}
           <ImageCanvas
-            previewUrl={selectedImage.previewUrl}
+            previewUrl={resolveApiUrl(selectedImage.previewUrl)}
             enhancedDataUrl={enhancedDataUrl}
             imageWidth={selectedImage.width}
             imageHeight={selectedImage.height}

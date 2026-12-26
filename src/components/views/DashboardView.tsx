@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { NavSection, OverviewData } from '@/src/types/sentool';
 import type { PlatformCapabilities } from '@/src/core/platformAdapter';
+import { getApiBaseUrl, isStaticHostWithoutBackend } from '@/src/core/apiConfig';
 import {
   formatBytes,
   formatRelativeTime,
@@ -77,17 +78,51 @@ export function DashboardView({
   }
 
   if (error && !overview) {
+    const apiBase = getApiBaseUrl();
+    const staticNoBackend = isStaticHostWithoutBackend();
     return (
-      <div className="rounded-lg border border-[#EF4444]/40 bg-[#FFFFFF] dark:bg-[#121212] p-6 space-y-3">
-        <p className="text-sm font-medium text-[#EF4444]">Backend unreachable</p>
-        <p className="text-xs text-[#71717A] dark:text-[#929292]">{error}</p>
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="px-3.5 py-1.5 rounded-md border border-[#E4E4E7] dark:border-[#292929] text-xs font-medium hover:bg-[#F4F4F5] dark:hover:bg-[#171717] cursor-pointer"
-        >
-          Retry
-        </button>
+      <div className="rounded-xl border border-[#EF4444]/40 bg-[#FFFFFF] dark:bg-[#121212] p-6 space-y-4 max-w-2xl">
+        <div className="space-y-1">
+          <p className="text-base font-semibold text-[#EF4444]">Backend से कनेक्शन नहीं हो सका</p>
+          <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#929292]">{error}</p>
+        </div>
+
+        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#F4F4F5] dark:bg-[#0D0D0D] p-3.5 text-xs space-y-1.5 text-[#18181B] dark:text-[#F5F5F5]">
+          <p className="font-medium">
+            {staticNoBackend
+              ? 'कारण: GitHub Pages केवल Static Website होस्ट करता है'
+              : 'जांचें:'}
+          </p>
+          {staticNoBackend ? (
+            <p className="text-[#71717A] dark:text-[#929292]">
+              यहाँ Node.js/Express Backend नहीं चलता। कृपया <span className="font-mono">render.yaml</span> या VPS पर Backend Deploy करें और GitHub Repository Variables में <span className="font-mono">VITE_API_BASE_URL</span> सेट करके वेबसाइट दोबारा बिल्ड करें।
+            </p>
+          ) : (
+            <ul className="list-disc pl-4 space-y-1 text-[#71717A] dark:text-[#929292]">
+              <li>Backend URL: <span className="font-mono">{apiBase || 'same-origin (/api)'}</span></li>
+              <li>सुनिश्चित करें कि Node.js Backend सर्वर चल रहा है और <span className="font-mono">/api/health</span> JSON लौटा रहा है।</li>
+              <li>यदि Frontend और Backend अलग डोमेन पर हैं तो <span className="font-mono">SENTOOL_ALLOWED_ORIGINS</span> में इस साइट का URL जोड़ें।</li>
+            </ul>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onRefresh}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#38BDF8] text-[#080808] text-xs font-semibold cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            पुनः प्रयास करें
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('docs')}
+            className="px-3.5 py-2 rounded-md border border-[#E4E4E7] dark:border-[#292929] text-xs font-medium hover:bg-[#F4F4F5] dark:hover:bg-[#171717] cursor-pointer"
+          >
+            Architecture Docs
+          </button>
+        </div>
       </div>
     );
   }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, FilePlus2 } from 'lucide-react';
 import type { VisualImageRecord } from '@/src/types/visual';
+import { resolveApiUrl } from '@/src/core/apiConfig';
 
 interface VisualReportsTabProps {
   image: VisualImageRecord;
@@ -11,7 +12,7 @@ export function VisualReportsTab({ image, onSaveToReportCenter }: VisualReportsT
   const [includeGps, setIncludeGps] = useState(false);
 
   const exportUrl = (fmt: 'html' | 'pdf' | 'json' | 'txt') =>
-    `/api/visual/images/${encodeURIComponent(image.id)}/export?format=${fmt}&includeGps=${includeGps ? 'true' : 'false'}`;
+    resolveApiUrl(`/api/visual/images/${encodeURIComponent(image.id)}/export?format=${fmt}&includeGps=${includeGps ? 'true' : 'false'}`);
 
   return (
     <div className="space-y-6">

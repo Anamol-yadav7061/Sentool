@@ -16,6 +16,7 @@ import {
   User,
 } from 'lucide-react';
 import { apkHubApi, getApkHubToken, setApkHubToken } from '@/src/services/apkHubApi';
+import { resolveApiUrl } from '@/src/core/apiConfig';
 import type { ApkAppSummary, ApkMeOverview, ApkSecurityReport } from '@/src/types/apkHub';
 import { apkStatusMeta, formatApkBytes, formatApkDate, readFileAsDataUrl } from './apkFormat';
 
@@ -504,7 +505,7 @@ export function ApkDashboardTab({
                       <div className="flex items-start gap-3 min-w-0">
                         <div className="w-12 h-12 rounded-xl border border-[#E4E4E7] dark:border-[#292929] bg-[#F4F4F5] dark:bg-[#0D0D0D] overflow-hidden flex items-center justify-center shrink-0">
                           {app.iconUrl ? (
-                            <img src={app.iconUrl} alt={`${app.name} icon`} className="w-full h-full object-cover" />
+                            <img src={resolveApiUrl(app.iconUrl)} alt={`${app.name} icon`} className="w-full h-full object-cover" />
                           ) : (
                             <Package className="w-6 h-6 text-[#38BDF8]" />
                           )}

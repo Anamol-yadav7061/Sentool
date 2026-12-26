@@ -23,6 +23,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { mediaOsintApi } from '@/src/services/mediaOsintApi';
+import { resolveApiUrl } from '@/src/core/apiConfig';
 import type {
   MediaFrameRecord,
   MediaVideoRecord,
@@ -727,7 +728,7 @@ export function MediaIntelligenceView({ onNotify, onNavigate, onDataChanged }: M
                               title="Click to jump video to this timestamp"
                             >
                               <img
-                                src={`/api/media/frames/${encodeURIComponent(frame.id)}/preview`}
+                                src={resolveApiUrl(`/api/media/frames/${encodeURIComponent(frame.id)}/preview`)}
                                 alt={`Frame at ${formatMs(frame.timestampMs)}`}
                                 referrerPolicy="no-referrer"
                                 className="w-full h-32 object-contain"
@@ -867,7 +868,7 @@ export function MediaIntelligenceView({ onNotify, onNavigate, onDataChanged }: M
                       {(['srt', 'txt', 'json'] as const).map((fmt) => (
                         <a
                           key={fmt}
-                          href={`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/transcript-export?source=ocr&format=${fmt}`}
+                          href={resolveApiUrl(`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/transcript-export?source=ocr&format=${fmt}`)}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#E4E4E7] dark:border-[#292929] text-xs hover:border-[#38BDF8]"
                         >
                           <Download className="w-3 h-3" />
@@ -958,7 +959,7 @@ export function MediaIntelligenceView({ onNotify, onNavigate, onDataChanged }: M
                           </span>
                           {selectedVideo.waveform.extractedAudioAvailable ? (
                             <a
-                              href={`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/audio`}
+                              href={resolveApiUrl(`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/audio`)}
                               download={`${selectedVideo.id}.wav`}
                               className="text-[#38BDF8] hover:underline"
                             >
@@ -970,7 +971,7 @@ export function MediaIntelligenceView({ onNotify, onNavigate, onDataChanged }: M
                         {selectedVideo.waveform.extractedAudioAvailable ? (
                           <audio
                             controls
-                            src={`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/audio`}
+                            src={resolveApiUrl(`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/audio`)}
                             className="w-full h-9"
                           />
                         ) : null}
@@ -1019,7 +1020,7 @@ export function MediaIntelligenceView({ onNotify, onNavigate, onDataChanged }: M
                           {(['srt', 'vtt', 'txt', 'json'] as const).map((fmt) => (
                             <a
                               key={fmt}
-                              href={`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/transcript-export?format=${fmt}`}
+                              href={resolveApiUrl(`/api/media/videos/${encodeURIComponent(selectedVideo.id)}/transcript-export?format=${fmt}`)}
                               className="px-2 py-1 rounded border border-[#E4E4E7] dark:border-[#292929] hover:border-[#38BDF8] uppercase text-[11px]"
                             >
                               {fmt}

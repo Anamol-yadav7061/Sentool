@@ -5,6 +5,7 @@ import type {
   ApkMeOverview,
   ApkSecurityReport,
 } from '@/src/types/apkHub';
+import { parseJsonOrThrow, sentoolFetch } from '@/src/core/apiConfig';
 
 // Keep custom session token strictly in JS memory (never localStorage/sessionStorage).
 let apkHubSessionToken = '';
@@ -26,24 +27,8 @@ async function reqJson<T>(url: string, init?: RequestInit): Promise<T> {
     ...((init?.headers as Record<string, string>) || {}),
   };
 
-  const res = await fetch(url, { ...init, headers });
-  const text = await res.text();
-  let parsed: unknown = {};
-  if (text) {
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      parsed = { error: text };
-    }
-  }
-  if (!res.ok) {
-    const msg =
-      typeof (parsed as { error?: unknown })?.error === 'string'
-        ? (parsed as { error: string }).error
-        : `HTTP ${res.status}`;
-    throw new Error(msg);
-  }
-  return parsed as T;
+  const res = await sentoolFetch(url, { ...init, headers });
+  return parseJsonOrThrow<T>(res, url);
 }
 
 export const apkHubApi = {

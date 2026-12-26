@@ -30,7 +30,12 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      # GitHub Pages serves static files only (no Node.js/Express backend).
+      # Set repository Variable VITE_API_BASE_URL (e.g. https://api.yourdomain.com)
+      # pointing to your deployed SENTOOL Node.js backend.
       - name: Build PWA for GitHub Pages subpath
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '' }}
         run: npm run build -- --mode pages
 
       - name: Add SPA fallback and .nojekyll

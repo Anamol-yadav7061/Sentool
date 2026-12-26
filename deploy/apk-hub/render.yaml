@@ -13,6 +13,8 @@ services:
         value: 0.0.0.0
       - key: PORT
         value: 10000
+      - key: SENTOOL_ALLOWED_ORIGINS
+        value: https://anamol-yadav7061.github.io
       - key: SENTOOL_APK_STORAGE_DIR
         value: /var/data/sentool-apk-store
       - key: SENTOOL_APK_MAX_MB

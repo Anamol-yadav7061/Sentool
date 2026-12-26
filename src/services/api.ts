@@ -29,9 +29,10 @@ import type {
   JobsMetricsResponse,
 } from '@/src/types/mediaOsint';
 import { getAuthHeaders, notifyIfAuthRequired } from './authToken';
+import { parseJsonOrThrow, sentoolFetch } from '@/src/core/apiConfig';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await sentoolFetch(path, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -39,24 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers ?? {}),
     },
   });
-  const text = await res.text();
-  let data: unknown = {};
-  if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = { error: text };
-    }
-  }
-  notifyIfAuthRequired(res.status, data);
-  if (!res.ok) {
-    const msg =
-      typeof data === 'object' && data !== null && 'error' in data
-        ? String((data as { error: string }).error)
-        : `Request failed (${res.status})`;
-    throw new Error(msg);
-  }
-  return data as T;
+  return parseJsonOrThrow<T>(res, path, notifyIfAuthRequired);
 }
 
 export const sentoolApi = {

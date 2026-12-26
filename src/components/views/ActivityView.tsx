@@ -17,6 +17,7 @@ import type {
   JobsMetricsResponse,
 } from '@/src/types/mediaOsint';
 import { sentoolApi } from '@/src/services/api';
+import { resolveApiUrl } from '@/src/core/apiConfig';
 import { formatTimestamp, taskStatusColor } from '../format';
 
 interface ActivityViewProps {
@@ -295,14 +296,14 @@ export function ActivityView({ onNotify }: ActivityViewProps) {
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href="/api/evidence/export?format=json"
+                  href={resolveApiUrl('/api/evidence/export?format=json')}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#E4E4E7] dark:border-[#292929] hover:border-[#38BDF8]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   JSON
                 </a>
                 <a
-                  href="/api/evidence/export?format=csv"
+                  href={resolveApiUrl('/api/evidence/export?format=csv')}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#E4E4E7] dark:border-[#292929] hover:border-[#38BDF8]"
                 >
                   <Download className="w-3.5 h-3.5" />

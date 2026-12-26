@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: sentool-backend
+    runtime: node
+    plan: starter
+    buildCommand: npm install --no-audit --no-fund && npm run build
+    startCommand: node server.ts --prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SENTOOL_HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: SENTOOL_ALLOWED_ORIGINS
+        value: https://anamol-yadav7061.github.io
+      - key: SENTOOL_DB_FILE
+        value: sentool.db
+      - key: SENTOOL_APK_STORAGE_DIR
+        value: /var/data/sentool-apk-store
+      - key: SENTOOL_APK_MAX_MB
+        value: "150"
+      - key: SENTOOL_APK_QUOTA_MB
+        value: "500"
+      - key: SENTOOL_APK_STORAGE_BACKEND
+        value: local-filesystem
+    disk:
+      name: sentool-data
+      mountPath: /var/data
+      sizeGB: 10

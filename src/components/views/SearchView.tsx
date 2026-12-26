@@ -21,6 +21,7 @@ import type {
   InvestigationProject,
 } from '@/src/types/mediaOsint';
 import { mediaOsintApi } from '@/src/services/mediaOsintApi';
+import { resolveApiUrl } from '@/src/core/apiConfig';
 import { pushSearchHistory, readSearchHistory } from '@/src/core/offlineStore';
 import { formatRelativeTime } from '../format';
 
@@ -391,13 +392,13 @@ ${result.items
                         Explore
                       </button>
                       <a
-                        href={`/api/osint/datasets/${encodeURIComponent(d.id)}/export?format=csv`}
+                        href={resolveApiUrl(`/api/osint/datasets/${encodeURIComponent(d.id)}/export?format=csv`)}
                         className="px-2 py-1 rounded border border-[#E4E4E7] dark:border-[#292929] hover:border-[#38BDF8] text-[11px]"
                       >
                         CSV
                       </a>
                       <a
-                        href={`/api/osint/datasets/${encodeURIComponent(d.id)}/export?format=json`}
+                        href={resolveApiUrl(`/api/osint/datasets/${encodeURIComponent(d.id)}/export?format=json`)}
                         className="px-2 py-1 rounded border border-[#E4E4E7] dark:border-[#292929] hover:border-[#38BDF8] text-[11px]"
                       >
                         JSON

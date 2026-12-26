@@ -6,9 +6,10 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(({mode}) => {
+  // Pages build uses "/Sentool/" subpath; local/self-hosted builds stay at "/".
+  const basePath = mode === 'pages' ? '/Sentool/' : '/';
   return {
-    // Pages build uses "/Sentool/" subpath; local/self-hosted builds stay at "/".
-    base: mode === 'pages' ? '/Sentool/' : '/',
+    base: basePath,
     plugins: [
       react(),
       tailwindcss(),
@@ -16,7 +17,7 @@ export default defineConfig(({mode}) => {
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
-          id: '/',
+          id: basePath,
           name: 'SENTOOL — Universal Intelligence & Security Toolkit',
           short_name: 'SENTOOL',
           description: 'One Platform. Unlimited Intelligence. Zero-API-key online OSINT, visual intelligence, network diagnostics, and digital forensics.',
@@ -24,29 +25,29 @@ export default defineConfig(({mode}) => {
           background_color: '#080808',
           display: 'standalone',
           orientation: 'any',
-          scope: '/',
-          start_url: '/',
+          scope: basePath,
+          start_url: basePath,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${basePath}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${basePath}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${basePath}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
             },
             {
-              src: '/icon.svg',
+              src: `${basePath}icon.svg`,
               sizes: 'any',
               type: 'image/svg+xml',
               purpose: 'any',

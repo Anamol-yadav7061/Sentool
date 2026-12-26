@@ -28,6 +28,7 @@ import { sentoolApi } from './services/api';
 import { onAuthRequired, setRemoteBearerToken } from './services/authToken';
 import { cacheToolsLocally, readCachedTools, readStoredTheme, saveStoredTheme } from './core/offlineStore';
 import { detectPlatformCapabilities } from './core/platformAdapter';
+import { getAppBasePath } from './core/apiConfig';
 import type { NavSection, OverviewData, SentoolTool } from './types/sentool';
 import type { VisualTab } from './types/visual';
 
@@ -57,7 +58,11 @@ const SECTION_LABELS: Record<NavSection, string> = {
 
 function parseAppsPath(): { standalone: boolean; slug: string | null } {
   if (typeof window === 'undefined') return { standalone: false, slug: null };
-  const p = window.location.pathname;
+  const basePath = getAppBasePath();
+  let p = window.location.pathname;
+  if (basePath !== '/' && p.startsWith(basePath)) {
+    p = `/${p.slice(basePath.length)}`;
+  }
   if (p === '/apps' || p === '/apps/') return { standalone: true, slug: null };
   if (p.startsWith('/apps/')) {
     const rest = decodeURIComponent(p.slice('/apps/'.length)).split('/')[0];
@@ -155,7 +160,14 @@ export default function App() {
 
   const refreshData = useCallback(async () => {
     try {
-      const [ov, toolsRes] = await Promise.all([sentoolApi.overview(), sentoolApi.tools()]);
+      const [health, ov, toolsRes] = await Promise.all([
+        sentoolApi.health(),
+        sentoolApi.overview(),
+        sentoolApi.tools(),
+      ]);
+      if (!health || health.status !== 'ok') {
+        throw new Error('Backend health check ने मान्य उत्तर नहीं दिया।');
+      }
       setOverview(ov);
       setTools(toolsRes.tools);
       cacheToolsLocally(toolsRes.tools);
@@ -163,7 +175,7 @@ export default function App() {
       setError(null);
     } catch (err) {
       setBackendReachable(false);
-      setError(err instanceof Error ? err.message : 'Unable to reach SENTOOL backend.');
+      setError(err instanceof Error ? err.message : 'SENTOOL Backend सर्वर से संपर्क नहीं हो पा रहा है।');
     } finally {
       setLoading(false);
     }
@@ -215,17 +227,24 @@ export default function App() {
   const handleNavigate = (section: NavSection) => {
     setSelectedToolId(null);
     setActiveSection(section);
-    if (section !== 'apkhub' && typeof window !== 'undefined' && window.location.pathname.startsWith('/apps')) {
-      setApkHubStandalone(false);
-      setApkHubSlug(null);
-      window.history.pushState({}, '', '/');
+    const basePath = getAppBasePath();
+    if (typeof window !== 'undefined' && section !== 'apkhub') {
+      const stripped = basePath !== '/' && window.location.pathname.startsWith(basePath)
+        ? `/${window.location.pathname.slice(basePath.length)}`
+        : window.location.pathname;
+      if (stripped.startsWith('/apps')) {
+        setApkHubStandalone(false);
+        setApkHubSlug(null);
+        window.history.pushState({}, '', basePath);
+      }
     }
   };
 
   const handleApkSlugChange = (slug: string | null) => {
     setApkHubSlug(slug);
     if (typeof window !== 'undefined') {
-      const target = slug ? `/apps/${encodeURIComponent(slug)}` : '/apps';
+      const basePath = getAppBasePath();
+      const target = slug ? `${basePath}apps/${encodeURIComponent(slug)}` : `${basePath}apps`;
       if (window.location.pathname !== target) {
         window.history.pushState({}, '', target);
       }
@@ -281,7 +300,7 @@ export default function App() {
           onExitStandalone={() => {
             setApkHubStandalone(false);
             setActiveSection('dashboard');
-            if (typeof window !== 'undefined') window.history.pushState({}, '', '/');
+            if (typeof window !== 'undefined') window.history.pushState({}, '', getAppBasePath());
           }}
           onNotify={notify}
         />

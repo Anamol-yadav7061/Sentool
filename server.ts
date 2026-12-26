@@ -10,6 +10,23 @@ const PORT = Number(process.env.PORT || process.env.SENTOOL_PORT || 3000);
 // Loopback-only (127.0.0.1) by default for local development; bind 0.0.0.0 when hosted behind APP_URL proxy
 const HOST = process.env.SENTOOL_HOST || (process.env.APP_URL ? '0.0.0.0' : '127.0.0.1');
 
+function getAllowedOriginsFromEnv(): Set<string> {
+  const allowed = new Set<string>();
+  const sources = [process.env.APP_URL || '', process.env.SENTOOL_ALLOWED_ORIGINS || ''];
+  for (const raw of sources) {
+    for (const part of raw.split(',')) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      try {
+        allowed.add(new URL(trimmed).origin.toLowerCase());
+      } catch {
+        // ignore invalid origin entries
+      }
+    }
+  }
+  return allowed;
+}
+
 function isAllowedCorsOrigin(originHeader: string, reqHost: string | undefined): boolean {
   try {
     const parsed = new URL(originHeader);
@@ -21,13 +38,9 @@ function isAllowedCorsOrigin(originHeader: string, reqHost: string | undefined):
     if (reqHost && parsed.host.toLowerCase() === reqHost.toLowerCase()) {
       return true;
     }
-    if (process.env.APP_URL) {
-      try {
-        const appOrigin = new URL(process.env.APP_URL).origin.toLowerCase();
-        if (parsed.origin.toLowerCase() === appOrigin) return true;
-      } catch {
-        // ignore invalid APP_URL
-      }
+    const envOrigins = getAllowedOriginsFromEnv();
+    if (envOrigins.has(parsed.origin.toLowerCase())) {
+      return true;
     }
     return false;
   } catch {
@@ -58,7 +71,8 @@ async function startServer() {
       } else {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-File-Name, X-Upload-Offset');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-File-Name, X-Mime-Type, X-Upload-Offset');
+        res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
       }
     }
