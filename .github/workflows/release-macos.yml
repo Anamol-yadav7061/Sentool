@@ -44,7 +44,7 @@ jobs:
         run: |
           VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
           mkdir -p release/stage
-          cp -r dist server scripts public package.json server.ts .env.example README.md README_EN.md README_HI.md LICENSE release/stage/
+          cp -r dist server scripts public assets package.json server.ts .env.example README.md README_EN.md README_HI.md LICENSE release/stage/
           if [ -d "data/tessdata" ]; then
             mkdir -p release/stage/data/tessdata
             cp -r data/tessdata/* release/stage/data/tessdata/ 2>/dev/null || true

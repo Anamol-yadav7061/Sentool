@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="SENTOOL — One Platform. Unlimited Intelligence. Animated banner.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06070d"/>
+      <stop offset="55%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#080b16"/>
+    </linearGradient>
+    <linearGradient id="textgrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#34d399"/>
+      <animate attributeName="x1" values="0;1;0" dur="9s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="1;2;1" dur="9s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+      <animate attributeName="x1" values="-0.6;0.4;-0.6" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0.4;1.4;0.4" dur="5s" repeatCount="indefinite"/>
+    </linearGradient>
+    <radialGradient id="glowA"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowB"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.30"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowC"><stop offset="0%" stop-color="#34d399" stop-opacity="0.25"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+    <style>
+      .title { font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif; font-weight: 900; letter-spacing: 6px; }
+      .sub { font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif; font-weight: 600; }
+      .mono { font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace; }
+      .driftA { animation: driftA 14s ease-in-out infinite; }
+      .driftB { animation: driftB 18s ease-in-out infinite; }
+      .driftC { animation: driftC 11s ease-in-out infinite; }
+      .fade { animation: fadeIn 1.6s ease-out both; }
+      .slide { animation: slideUp 1.1s ease-out both; }
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      .blink { animation: blink 1.1s steps(1) infinite; }
+      .orbit { transform-origin: 1040px 170px; animation: spin 22s linear infinite; }
+      @keyframes driftA { 0%,100% { transform: translate(0,0) } 50% { transform: translate(70px,-30px) } }
+      @keyframes driftB { 0%,100% { transform: translate(0,0) } 50% { transform: translate(-60px,40px) } }
+      @keyframes driftC { 0%,100% { transform: translate(0,0) } 50% { transform: translate(35px,35px) } }
+      @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+      @keyframes slideUp { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: translateY(0) } }
+      @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: 0.45 } }
+      @keyframes blink { 0%,49% { opacity: 1 } 50%,100% { opacity: 0 } }
+      @keyframes spin { to { transform: rotate(360deg) } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="340" fill="url(#bg)"/>
+  <!-- animated aurora blobs -->
+  <circle class="driftA" cx="140" cy="80" r="220" fill="url(#glowA)"/>
+  <circle class="driftB" cx="760" cy="260" r="240" fill="url(#glowB)"/>
+  <circle class="driftC" cx="520" cy="70" r="180" fill="url(#glowC)"/>
+
+  <!-- subtle grid -->
+  <g opacity="0.08" stroke="#93c5fd" stroke-width="1">
+    <path d="M0 60 H1200 M0 120 H1200 M0 180 H1200 M0 240 H1200 M0 300 H1200"/>
+    <path d="M80 0 V340 M240 0 V340 M400 0 V340 M560 0 V340 M720 0 V340 M880 0 V340 M1040 0 V340"/>
+  </g>
+
+  <!-- animated radar / orbit emblem on right -->
+  <g class="orbit" opacity="0.8">
+    <circle cx="1040" cy="170" r="96" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="8 10"/>
+    <circle cx="1040" cy="170" r="66" fill="none" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3 9"/>
+    <circle cx="1040" cy="74" r="6" fill="#38bdf8"/>
+    <circle cx="1136" cy="170" r="4" fill="#34d399"/>
+  </g>
+  <circle cx="1040" cy="170" r="46" fill="#0b1222" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>
+  <text x="1040" y="184" text-anchor="middle" class="title" font-size="38" letter-spacing="0" fill="url(#textgrad)">◈</text>
+  <circle class="pulse" cx="1040" cy="170" r="56" fill="none" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- top badge -->
+  <g class="fade">
+    <rect x="64" y="42" width="232" height="28" rx="14" fill="#0f241d" stroke="#34d399" stroke-opacity="0.45"/>
+    <circle class="pulse" cx="82" cy="56" r="5" fill="#34d399"/>
+    <text x="96" y="60" class="mono" font-size="12" fill="#6ee7b7">v1.0.0 · CI GREEN · 31/31 TESTS</text>
+  </g>
+
+  <!-- title -->
+  <text x="64" y="152" class="title" font-size="76" fill="url(#textgrad)">SENTOOL</text>
+  <text x="64" y="194" class="sub" font-size="22" fill="#dbeafe">One Platform. Unlimited Intelligence.<tspan class="blink" fill="#38bdf8">_</tspan></text>
+
+  <!-- animated divider -->
+  <rect x="64" y="216" width="560" height="2" rx="1" fill="url(#line)"/>
+
+  <!-- feature pills (English default) -->
+  <g class="slide" style="animation-delay:.25s">
+    <rect x="64" y="238" width="132" height="28" rx="8" fill="#0e1c2c" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="130" y="257" text-anchor="middle" class="mono" font-size="11" fill="#7dd3fc">LOCAL-FIRST</text>
+    <rect x="206" y="238" width="176" height="28" rx="8" fill="#1a1430" stroke="#a78bfa" stroke-opacity="0.4"/>
+    <text x="294" y="257" text-anchor="middle" class="mono" font-size="11" fill="#c4b5fd">ZERO MANDATORY API KEY</text>
+    <rect x="392" y="238" width="222" height="28" rx="8" fill="#0d231e" stroke="#34d399" stroke-opacity="0.4"/>
+    <text x="503" y="257" text-anchor="middle" class="mono" font-size="11" fill="#6ee7b7">WIN · LINUX · TERMUX · MACOS · PWA</text>
+  </g>
+
+  <!-- bilingual hint -->
+  <text x="64" y="302" class="mono" font-size="12" fill="#94a3b8">English by default  ·  हिंदी में पढ़ें: language switch below  ↓</text>
+  <text x="1136" y="318" text-anchor="end" class="mono" font-size="11" fill="#64748b">OSINT · OCR · PCAP · FORENSICS</text>
+</svg>

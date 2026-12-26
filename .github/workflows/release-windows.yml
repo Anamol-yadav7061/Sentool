@@ -37,7 +37,7 @@ jobs:
         run: |
           $version = (Get-Content package.json | ConvertFrom-Json).version
           New-Item -ItemType Directory -Force -Path release, release/stage | Out-Null
-          Copy-Item -Recurse -Force dist, server, scripts, public, package.json, server.ts, .env.example, README.md, README_EN.md, README_HI.md, LICENSE release/stage/
+          Copy-Item -Recurse -Force dist, server, scripts, public, assets, package.json, server.ts, .env.example, README.md, README_EN.md, README_HI.md, LICENSE release/stage/
           if (Test-Path data/tessdata) {
             New-Item -ItemType Directory -Force -Path release/stage/data/tessdata | Out-Null
             Copy-Item -Recurse -Force data/tessdata/* release/stage/data/tessdata/ -ErrorAction SilentlyContinue
