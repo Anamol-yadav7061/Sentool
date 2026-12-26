@@ -22,6 +22,7 @@ jobs:
       - run: bash scripts/build-deb.sh
       - run: |
           VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          mkdir -p data/tessdata
           tar -czf "release/sentool-${VERSION}-linux-x86_64.tar.gz" dist server server.ts scripts public package.json data/tessdata .env.example README.md README_EN.md README_HI.md LICENSE
       - uses: actions/upload-artifact@v4
         with:
@@ -42,6 +43,17 @@ jobs:
           $version = (Get-Content package.json | ConvertFrom-Json).version
           New-Item -ItemType Directory -Force -Path release, release/stage | Out-Null
           Copy-Item -Recurse -Force dist, server, scripts, public, package.json, server.ts, .env.example, README.md, README_EN.md, README_HI.md, LICENSE release/stage/
+          if (Test-Path data/tessdata) {
+            New-Item -ItemType Directory -Force -Path release/stage/data/tessdata | Out-Null
+            Copy-Item -Recurse -Force data/tessdata/* release/stage/data/tessdata/
+          }
+          @"
+          @echo off
+          set SENTOOL_HOST=127.0.0.1
+          set PORT=3000
+          echo Starting SENTOOL on http://127.0.0.1:3000 ...
+          node server.ts --prod
+          "@ | Set-Content -Encoding ASCII release/stage/start-sentool.bat
           Compress-Archive -Path release/stage/* -DestinationPath "release/sentool-$version-windows-portable.zip" -Force
           Remove-Item -Recurse -Force release/stage
       - uses: actions/upload-artifact@v4
@@ -61,6 +73,7 @@ jobs:
       - run: |
           VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
           mkdir -p release
+          mkdir -p data/tessdata
           tar -czf "release/sentool-${VERSION}-macos-arm64.tar.gz" dist server server.ts scripts public package.json data/tessdata .env.example README.md README_EN.md README_HI.md LICENSE
       - uses: actions/upload-artifact@v4
         with:
