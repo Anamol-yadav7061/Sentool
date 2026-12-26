@@ -1,0 +1,6 @@
+{
+  "name": "SENTOOL",
+  "description": "Universal Intelligence & Security Toolkit — cross-platform OSINT, cybersecurity, digital forensics, and developer foundation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

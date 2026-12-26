@@ -1,0 +1,49 @@
+name: Cross-Platform Release Verification
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  matrix-build:
+    name: Build & Smoke Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Static typecheck
+        run: npm run lint
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Build production frontend bundle
+        run: npm run build
+
+      - name: Package distribution artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentool-${{ matrix.os }}
+          path: |
+            dist/
+            server.ts
+            server/
+            package.json
+            .env.example
+            README.md
+            LICENSE

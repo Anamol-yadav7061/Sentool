@@ -1,0 +1,27 @@
+services:
+  sentool:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentool
+    # Bind published port strictly to host loopback (localhost only)
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # Bind inside container namespace so host 127.0.0.1:3000 port forward connects cleanly
+      - SENTOOL_HOST=0.0.0.0
+      # Optional: set a strong remote access Bearer token if exposing beyond loopback
+      # - SENTOOL_ACCESS_TOKEN=replace-with-strong-token
+      # - SENTOOL_ENFORCE_LOCAL_AUTH=false
+    volumes:
+      - ./data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
