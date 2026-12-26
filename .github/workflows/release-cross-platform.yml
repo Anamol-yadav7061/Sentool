@@ -172,13 +172,13 @@ jobs:
         with:
           generate_release_notes: true
           body: |
-            ## SENTOOL v1.0.0 — Verified Cross-Platform Release
+            ## SENTOOL ${{ github.ref_name }} — Verified Cross-Platform Release
 
-            - **Linux / Kali Linux (`x86_64` & `arm64` when runner available)**: Install `.deb` via `sudo apt install ./sentool_1.0.0_*.deb`, or extract tarball and run `SENTOOL_HOST=127.0.0.1 PORT=3000 npm run start`.
+            - **Linux / Kali Linux (`x86_64` & `arm64` when runner available)**: Install `.deb` (e.g. `sudo apt install ./sentool_*_amd64.deb`), or extract the matching tarball and run `SENTOOL_HOST=127.0.0.1 PORT=3000 npm run start`.
             - **Windows 10/11 (Portable ZIP)**: Extract and run `start-sentool.bat` (requires Node.js 22+).
             - **Android Termux & Kali NetHunter (ARM64)**: Extract `android-termux-pwa.tar.gz` or clone repo and run `bash scripts/install-termux.sh` / `bash scripts/install-nethunter.sh`.
             - **macOS (`arm64`)**: Included automatically when the macOS runner completes within the timeout window; otherwise run `release-macos.yml` manually.
-            - **Android APK / Signed EXE / Signed DMG / iOS IPA**: Not bundled in this release because SENTOOL's backend requires Express + `node:sqlite` (Node.js 22+) and native signing toolchains. See `BUILD_GUIDE.md`.
+            - **Android APK / Signed EXE / Signed DMG / iOS IPA**: Not bundled because SENTOOL's backend requires Express + `node:sqlite` (Node.js 22+) and native signing toolchains. See `BUILD_GUIDE.md`.
 
             Verify downloads with `sha256sum -c SHA256SUMS.txt`.
           files: out/*
