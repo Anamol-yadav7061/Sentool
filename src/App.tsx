@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { CommandPalette } from './components/CommandPalette';
 import { ToastStack, type ToastItem } from './components/ToastStack';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { DashboardView } from './components/views/DashboardView';
 import { SearchView } from './components/views/SearchView';
 import { ToolExplorerView } from './components/views/ToolExplorerView';
@@ -305,6 +306,10 @@ export default function App() {
         isOnline={isOnline}
         backendReachable={backendReachable}
       >
+        <ErrorBoundary
+          key={activeSection}
+          onResetToDashboard={() => handleNavigate('dashboard')}
+        >
         {activeSection === 'dashboard' && (
           <DashboardView
             overview={overview}
@@ -444,6 +449,7 @@ export default function App() {
         {activeSection === 'docs' && (
           <DocsView health={overview?.health ?? null} platform={{ ...platform, isOnline }} />
         )}
+        </ErrorBoundary>
       </AppShell>
 
       <CommandPalette

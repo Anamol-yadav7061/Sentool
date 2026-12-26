@@ -433,12 +433,11 @@ export function ToolDetailView({
               </div>
 
               {(activeTask.status === 'queued' || activeTask.status === 'running') && (
-                <div className="h-1 bg-[#E4E4E7] dark:bg-[#202020]">
-                  <div
-                    className="h-full bg-[#38BDF8] transition-all duration-200"
-                    style={{ width: `${activeTask.progress}%` }}
-                  />
-                </div>
+                <progress
+                  value={activeTask.progress}
+                  max={100}
+                  className="block w-full h-1.5 accent-[#38BDF8]"
+                />
               )}
 
               <div className="p-4">

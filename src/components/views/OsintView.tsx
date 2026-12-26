@@ -330,7 +330,7 @@ export function OsintView({ onNotify, onDataChanged, onOpenInvestigations }: Osi
             OSINT Reconnaissance &amp; Providers
           </h1>
           <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            Zero-key public technical lookups (DNS, RDAP, TLS, crt.sh, headers, ASN, official APIs) and AES-256-GCM encrypted provider integrations.
+            Public DNS, RDAP, TLS, ASN, username, email lookups and encrypted providers.
           </p>
         </div>
         <button
@@ -338,16 +338,14 @@ export function OsintView({ onNotify, onDataChanged, onOpenInvestigations }: Osi
           onClick={onOpenInvestigations}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E4E4E7] dark:border-[#292929] bg-[#FFFFFF] dark:bg-[#121212] text-xs font-medium text-[#18181B] dark:text-[#F5F5F5] hover:bg-[#F4F4F5] dark:hover:bg-[#171717] cursor-pointer whitespace-nowrap self-start"
         >
-          Open Investigations Workspace
+          Open Investigations
         </button>
       </div>
 
       {/* Responsible public OSINT notice */}
-      <div className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] px-4 py-3 flex items-start gap-2.5 text-xs text-[#71717A] dark:text-[#929292]">
-        <ShieldCheck className="w-4 h-4 text-[#22C55E] shrink-0 mt-0.5" />
-        <span>
-          All queries execute strictly against public infrastructure records and authorized APIs on demand. SENTOOL never bypasses authentication, probes internal private IPs, or builds unauthorized personal dossiers.
-        </span>
+      <div className="rounded-md border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] px-3.5 py-2 flex items-center gap-2 text-xs text-[#71717A] dark:text-[#929292]">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E] shrink-0" />
+        <span>Public records and authorized APIs only.</span>
       </div>
 
       {/* Sub-tabs */}

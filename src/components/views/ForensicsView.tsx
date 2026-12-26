@@ -234,7 +234,7 @@ export function ForensicsView({ onNotify, onDataChanged }: ForensicsViewProps) {
             Digital Forensics Lab
           </h1>
           <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            Non-destructive magic-byte signature analysis, cryptographic digests, EXIF/PDF/ZIP/OOXML inspection, log triage, timeline reconstruction, and hash-chained custody manifests.
+            File signatures, hashes, EXIF/PDF/ZIP inspection, log triage, and custody records.
           </p>
         </div>
 

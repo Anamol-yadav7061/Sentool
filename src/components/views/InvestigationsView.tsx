@@ -277,7 +277,7 @@ export function InvestigationsView({ onNotify, onDataChanged }: InvestigationsVi
             Investigation Projects
           </h1>
           <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            Organize authorized technical findings, visual/media evidence, analyst notes, and source-attributed timelines into structured case reports.
+            Manage case findings, entity graphs, timelines, and exported reports.
           </p>
         </div>
       </div>

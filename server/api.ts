@@ -2276,6 +2276,11 @@ ${report.sourceRefs.length > 0 ? `<h2>Source References</h2><ul>${report.sourceR
     }
   });
 
+  // Explicit 404 JSON for unmatched /api/* endpoints (prevents SPA HTML fallback returning 200)
+  router.use((req: Request, res: Response) => {
+    res.status(404).json({ error: `API endpoint not found: ${req.method} ${req.originalUrl}` });
+  });
+
   // API error handler
   router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     logActivity('error', 'api', 'API request error', err.message || 'Unhandled error');

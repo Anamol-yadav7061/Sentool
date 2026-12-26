@@ -293,7 +293,7 @@ export function VisualIntelligenceView({
             SENTOOL Visual Intelligence Engine
           </h1>
           <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            Offline-first English &amp; Hindi OCR, low-visibility discovery, QR/barcode &amp; symbol recognition, EXIF forensics, and search intelligence.
+            Local English &amp; Hindi OCR, QR/barcode decoding, metadata, and image forensics.
           </p>
         </div>
 
@@ -401,7 +401,7 @@ export function VisualIntelligenceView({
             Upload an image to begin visual intelligence analysis
           </p>
           <p className="text-xs text-[#71717A] dark:text-[#929292] max-w-md mx-auto">
-            SENTOOL extracts text in English and Hindi, decodes QR/barcodes, inspects EXIF/IPTC/XMP metadata, computes perceptual hashes and ELA maps, and builds exportable forensic reports locally.
+            Extract text, decode symbols, inspect metadata, and compare edits locally.
           </p>
           <button
             type="button"

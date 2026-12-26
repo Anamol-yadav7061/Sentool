@@ -105,12 +105,11 @@ export function SystemIntelView({ onNotify }: SystemIntelViewProps) {
                 {formatBytes(snapshot.host.memory.usedBytes)} / {formatBytes(snapshot.host.memory.totalBytes)} (
                 {snapshot.host.memory.usedPct}%)
               </p>
-              <div className="h-1.5 rounded-full bg-[#E4E4E7] dark:bg-[#202020] overflow-hidden">
-                <div
-                  className="h-full bg-[#38BDF8]"
-                  style={{ width: `${Math.min(100, snapshot.host.memory.usedPct)}%` }}
-                />
-              </div>
+              <progress
+                value={Math.min(100, snapshot.host.memory.usedPct)}
+                max={100}
+                className="w-full h-1.5 accent-[#38BDF8] rounded overflow-hidden"
+              />
             </div>
 
             <div className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] p-4 space-y-1">

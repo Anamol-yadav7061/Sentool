@@ -166,7 +166,7 @@ export function AppShell({
             ) : (
               <WifiOff className="w-3.5 h-3.5 text-[#EAB308]" />
             )}
-            <span>{!backendReachable ? 'Offline cache' : isOnline ? 'Online · Local API' : 'Offline mode'}</span>
+            <span>{!backendReachable ? 'Offline cache' : isOnline ? 'Online' : 'Offline'}</span>
           </span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -256,7 +256,8 @@ export function AppShell({
               onClick={() => onNavigate('terminal')}
               className="px-3 py-1.5 rounded-md bg-[#38BDF8] text-[#080808] text-xs font-semibold hover:bg-[#38BDF8]/90 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              Open Console
+              <span className="sm:hidden">Console</span>
+              <span className="hidden sm:inline">Open Console</span>
             </button>
           </div>
         </header>

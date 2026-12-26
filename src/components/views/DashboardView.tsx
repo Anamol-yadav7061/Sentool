@@ -1,16 +1,19 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   RefreshCw,
   Search,
   Star,
-  Terminal,
-  Wrench,
   FileText,
   CheckCircle2,
   AlertCircle,
   ScanEye,
   Film,
   Globe,
+  Network,
+  FileSearch,
+  Package,
+  ChevronDown,
 } from 'lucide-react';
 import type { NavSection, OverviewData } from '@/src/types/sentool';
 import type { PlatformCapabilities } from '@/src/core/platformAdapter';
@@ -35,6 +38,15 @@ interface DashboardViewProps {
   onCancelTask: (taskId: string) => void;
 }
 
+const QUICK_ACTIONS: { label: string; icon: React.ComponentType<{ className?: string }>; nav: NavSection }[] = [
+  { label: 'Visual Intel', icon: ScanEye, nav: 'visual' },
+  { label: 'Media Intel', icon: Film, nav: 'media' },
+  { label: 'OSINT Recon', icon: Globe, nav: 'osint' },
+  { label: 'Network & PCAP', icon: Network, nav: 'network' },
+  { label: 'Forensics', icon: FileSearch, nav: 'forensics' },
+  { label: 'App Hub', icon: Package, nav: 'apkhub' },
+];
+
 export function DashboardView({
   overview,
   loading,
@@ -45,31 +57,36 @@ export function DashboardView({
   onOpenTool,
   onCancelTask,
 }: DashboardViewProps) {
+  const [toolsTab, setToolsTab] = useState<'favorites' | 'recent'>('favorites');
+
   if (loading && !overview) {
     return (
-      <div className="space-y-6">
-        <div className="h-10 w-64 rounded bg-[#E4E4E7] dark:bg-[#171717] animate-pulse" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="space-y-5">
+        <div className="h-9 w-48 rounded bg-[#E4E4E7] dark:bg-[#171717] animate-pulse" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] animate-pulse" />
+            <div
+              key={i}
+              className="h-20 rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] animate-pulse"
+            />
           ))}
         </div>
-        <div className="h-64 rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] animate-pulse" />
+        <div className="h-48 rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] animate-pulse" />
       </div>
     );
   }
 
   if (error && !overview) {
     return (
-      <div className="rounded-lg border border-[#EF4444]/40 bg-[#FFFFFF] dark:bg-[#121212] p-6">
+      <div className="rounded-lg border border-[#EF4444]/40 bg-[#FFFFFF] dark:bg-[#121212] p-6 space-y-3">
         <p className="text-sm font-medium text-[#EF4444]">Backend unreachable</p>
-        <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">{error}</p>
+        <p className="text-xs text-[#71717A] dark:text-[#929292]">{error}</p>
         <button
           type="button"
           onClick={onRefresh}
-          className="mt-4 px-3 py-1.5 rounded-md border border-[#E4E4E7] dark:border-[#292929] text-sm font-medium hover:bg-[#F4F4F5] dark:hover:bg-[#171717] cursor-pointer"
+          className="px-3.5 py-1.5 rounded-md border border-[#E4E4E7] dark:border-[#292929] text-xs font-medium hover:bg-[#F4F4F5] dark:hover:bg-[#171717] cursor-pointer"
         >
-          Retry connection
+          Retry
         </button>
       </div>
     );
@@ -78,24 +95,25 @@ export function DashboardView({
   if (!overview) return null;
 
   const { health, counts, favoriteTools, recentTools, activeTasks, recentReports, plugins } = overview;
+  const displayedTools = toolsTab === 'favorites' ? favoriteTools : recentTools;
 
   return (
-    <div className="space-y-8">
-      {/* Header row */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="space-y-6">
+      {/* Compact Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F5F5F5]">
-            System Overview
+            Dashboard
           </h1>
-          <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            One Platform. Unlimited Intelligence. · Universal Intelligence &amp; Security Toolkit
+          <p className="text-xs text-[#71717A] dark:text-[#929292] mt-0.5">
+            One Platform. Unlimited Intelligence.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onRefresh}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E4E4E7] dark:border-[#292929] bg-[#FFFFFF] dark:bg-[#121212] text-xs font-medium text-[#18181B] dark:text-[#F5F5F5] hover:bg-[#F4F4F5] dark:hover:bg-[#171717] transition-colors cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E4E4E7] dark:border-[#292929] bg-[#FFFFFF] dark:bg-[#121212] text-xs font-medium hover:bg-[#F4F4F5] dark:hover:bg-[#171717] cursor-pointer whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Refresh
@@ -103,126 +121,112 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('search')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181B] dark:bg-[#F5F5F5] text-[#FFFFFF] dark:text-[#080808] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181B] dark:bg-[#F5F5F5] text-[#FFFFFF] dark:text-[#080808] text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
           >
             <Search className="w-3.5 h-3.5" />
-            Search Everything
+            Search
           </button>
         </div>
       </div>
 
-      {/* Primary KPI row */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Workspace metrics">
-        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] p-4">
-          <p className="text-xs text-[#71717A] dark:text-[#929292]">Ready tools</p>
-          <p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
+      {/* 4 Clean Clickable KPIs */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Key metrics">
+        <button
+          type="button"
+          onClick={() => onNavigate('tools')}
+          className="text-left rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] hover:border-[#38BDF8]/50 p-4 transition-colors cursor-pointer"
+        >
+          <p className="text-xs text-[#71717A] dark:text-[#929292]">Tools</p>
+          <p className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
             {counts.toolsReady}
             <span className="text-sm font-normal text-[#71717A] dark:text-[#929292]"> / {counts.toolsTotal}</span>
           </p>
-          <p className="mt-1 text-xs text-[#71717A] dark:text-[#929292]">
-            {counts.toolsPlanned} adapter or planned
-          </p>
-        </div>
+        </button>
 
-        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] p-4">
-          <p className="text-xs text-[#71717A] dark:text-[#929292]">Active tasks</p>
-          <p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
+        <button
+          type="button"
+          onClick={() => onNavigate('activity')}
+          className="text-left rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] hover:border-[#38BDF8]/50 p-4 transition-colors cursor-pointer"
+        >
+          <p className="text-xs text-[#71717A] dark:text-[#929292]">Active Tasks</p>
+          <p className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
             {counts.activeTasks}
           </p>
-          <p className="mt-1 text-xs text-[#71717A] dark:text-[#929292] tabular-nums">
-            {counts.totalTasks} total recorded
-          </p>
-        </div>
+        </button>
 
-        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] p-4">
-          <p className="text-xs text-[#71717A] dark:text-[#929292]">Saved reports</p>
-          <p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
+        <button
+          type="button"
+          onClick={() => onNavigate('reports')}
+          className="text-left rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] hover:border-[#38BDF8]/50 p-4 transition-colors cursor-pointer"
+        >
+          <p className="text-xs text-[#71717A] dark:text-[#929292]">Reports</p>
+          <p className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
             {counts.reports}
           </p>
-          <p className="mt-1 text-xs text-[#71717A] dark:text-[#929292] tabular-nums">
-            {counts.vaultFiles} vault files stored
-          </p>
-        </div>
+        </button>
 
-        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] p-4">
-          <p className="text-xs text-[#71717A] dark:text-[#929292]">Plugins active</p>
-          <p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
+        <button
+          type="button"
+          onClick={() => onNavigate('plugins')}
+          className="text-left rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] hover:border-[#38BDF8]/50 p-4 transition-colors cursor-pointer"
+        >
+          <p className="text-xs text-[#71717A] dark:text-[#929292]">Plugins</p>
+          <p className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
             {counts.pluginsEnabled}
             <span className="text-sm font-normal text-[#71717A] dark:text-[#929292]"> / {counts.pluginsTotal}</span>
           </p>
-          <p className="mt-1 text-xs text-[#22C55E]">
-            SQLite {health.database.ok ? 'healthy' : 'degraded'}
-          </p>
-        </div>
+        </button>
       </section>
 
-      {/* Quick actions */}
-      <section className="space-y-3" aria-label="Quick actions">
-        <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Quick Actions</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            { label: 'Visual Intelligence', sub: 'OCR, symbols & forensics', icon: ScanEye, nav: 'visual' as NavSection },
-            { label: 'Media & Audio Intel', sub: 'Frames, OCR & local Whisper', icon: Film, nav: 'media' as NavSection },
-            { label: 'OSINT Reconnaissance', sub: 'Domain, IP, username & email', icon: Globe, nav: 'osint' as NavSection },
-            { label: 'View Reports', sub: 'Export JSON, PDF or HTML', icon: FileText, nav: 'reports' as NavSection },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => onNavigate(item.nav)}
-                className="flex items-start gap-3 p-3.5 rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] hover:border-[#38BDF8]/60 text-left transition-colors cursor-pointer"
-              >
-                <Icon className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">{item.label}</p>
-                  <p className="text-xs text-[#71717A] dark:text-[#929292] truncate">{item.sub}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Two-column workspace grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 cols: Favorites + Active tasks + Recent tools */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Active tasks */}
-          <section className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E4E4E7] dark:border-[#202020]">
-              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Active Tasks</h2>
-              <span className="text-xs font-mono tabular-nums text-[#71717A] dark:text-[#929292]">
-                {activeTasks.length} running
+      {/* Compact Quick Actions */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" aria-label="Quick actions">
+        {QUICK_ACTIONS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.nav}
+              type="button"
+              onClick={() => onNavigate(item.nav)}
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] hover:border-[#38BDF8]/60 text-left transition-colors cursor-pointer"
+            >
+              <Icon className="w-4 h-4 text-[#38BDF8] shrink-0" />
+              <span className="text-xs font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">
+                {item.label}
               </span>
-            </div>
-            {activeTasks.length === 0 ? (
-              <div className="px-4 py-6 text-sm text-[#71717A] dark:text-[#929292] flex items-center justify-between gap-4">
-                <span>No background tasks are currently queued or running.</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('tools')}
-                  className="text-xs font-medium text-[#38BDF8] hover:underline whitespace-nowrap cursor-pointer"
-                >
-                  Open Tool Explorer
-                </button>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* Main Content Grid (Clean 2-Column) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Left: Active Tasks + Tabbed Tools */}
+        <div className="lg:col-span-2 space-y-5">
+          {activeTasks.length > 0 ? (
+            <section className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[#E4E4E7] dark:border-[#202020]">
+                <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Active Tasks</h2>
+                <span className="text-xs font-mono tabular-nums text-[#38BDF8]">
+                  {activeTasks.length} running
+                </span>
               </div>
-            ) : (
               <div className="divide-y divide-[#E4E4E7] dark:divide-[#202020]">
                 {activeTasks.map((task) => (
                   <div key={task.id} className="px-4 py-3 flex items-center justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">{task.toolName}</p>
-                      <p className="text-xs text-[#71717A] dark:text-[#929292] font-mono tabular-nums mt-0.5">
-                        {task.id} · <span className={taskStatusColor(task.status)}>{task.status}</span> · {task.progress}%
-                      </p>
-                      <div className="mt-2 h-1.5 w-full rounded bg-[#E4E4E7] dark:bg-[#202020] overflow-hidden">
-                        <div
-                          className="h-full bg-[#38BDF8] transition-all duration-200"
-                          style={{ width: `${task.progress}%` }}
-                        />
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">
+                          {task.toolName}
+                        </span>
+                        <span className={`font-mono shrink-0 ${taskStatusColor(task.status)}`}>
+                          {task.progress}%
+                        </span>
                       </div>
+                      <progress
+                        value={task.progress}
+                        max={100}
+                        className="w-full h-1.5 accent-[#38BDF8] rounded overflow-hidden"
+                      />
                     </div>
                     <button
                       type="button"
@@ -234,75 +238,77 @@ export function DashboardView({
                   </div>
                 ))}
               </div>
-            )}
-          </section>
+            </section>
+          ) : null}
 
-          {/* Favorite tools */}
           <section className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E4E4E7] dark:border-[#202020]">
-              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Favorite Tools</h2>
+            <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[#E4E4E7] dark:border-[#202020]">
+              <div className="flex items-center gap-1 p-0.5 rounded-md bg-[#F4F4F5] dark:bg-[#0D0D0D]">
+                <button
+                  type="button"
+                  onClick={() => setToolsTab('favorites')}
+                  className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer ${
+                    toolsTab === 'favorites'
+                      ? 'bg-[#FFFFFF] dark:bg-[#202020] text-[#18181B] dark:text-[#F5F5F5]'
+                      : 'text-[#71717A] dark:text-[#929292]'
+                  }`}
+                >
+                  Favorites ({favoriteTools.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setToolsTab('recent')}
+                  className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer ${
+                    toolsTab === 'recent'
+                      ? 'bg-[#FFFFFF] dark:bg-[#202020] text-[#18181B] dark:text-[#F5F5F5]'
+                      : 'text-[#71717A] dark:text-[#929292]'
+                  }`}
+                >
+                  Recent ({recentTools.length})
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => onNavigate('favorites')}
-                className="text-xs text-[#38BDF8] hover:underline cursor-pointer"
+                onClick={() => onNavigate('tools')}
+                className="text-xs text-[#38BDF8] hover:underline cursor-pointer whitespace-nowrap"
               >
-                Manage
+                Explore all
               </button>
             </div>
-            {favoriteTools.length === 0 ? (
-              <div className="px-4 py-6 text-sm text-[#71717A] dark:text-[#929292]">
-                No tools pinned yet. Star a tool in the Tool Explorer for quick access.
+
+            {displayedTools.length === 0 ? (
+              <div className="px-4 py-8 text-center text-xs text-[#71717A] dark:text-[#929292]">
+                {toolsTab === 'favorites'
+                  ? 'No pinned tools yet.'
+                  : 'No recent tool runs yet.'}
               </div>
             ) : (
               <div className="divide-y divide-[#E4E4E7] dark:divide-[#202020]">
-                {favoriteTools.map((tool) => (
+                {displayedTools.map((tool) => (
                   <button
                     key={tool.id}
                     type="button"
                     onClick={() => onOpenTool(tool.id)}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-4 hover:bg-[#F4F4F5] dark:hover:bg-[#171717] transition-colors text-left cursor-pointer"
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F4F4F5] dark:hover:bg-[#171717] transition-colors text-left cursor-pointer"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <Star className="w-3.5 h-3.5 text-[#EAB308] shrink-0 fill-[#EAB308]" />
+                        {toolsTab === 'favorites' ? (
+                          <Star className="w-3.5 h-3.5 text-[#EAB308] shrink-0 fill-[#EAB308]" />
+                        ) : null}
                         <span className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">
                           {tool.name}
                         </span>
                       </div>
                       <p className="text-xs text-[#71717A] dark:text-[#929292] mt-0.5 truncate">
-                        {tool.category} · {runtimeLabel(tool.runtime)} ·{' '}
-                        <span className={toolStatusColor(tool.status)}>{toolStatusLabel(tool.status)}</span>
-                      </p>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[#71717A] dark:text-[#929292] shrink-0" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Recently used tools */}
-          <section className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#E4E4E7] dark:border-[#202020]">
-              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Recently Used Tools</h2>
-            </div>
-            {recentTools.length === 0 ? (
-              <div className="px-4 py-6 text-sm text-[#71717A] dark:text-[#929292]">
-                Run a ready tool to track execution history here.
-              </div>
-            ) : (
-              <div className="divide-y divide-[#E4E4E7] dark:divide-[#202020]">
-                {recentTools.map((tool) => (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    onClick={() => onOpenTool(tool.id)}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-4 hover:bg-[#F4F4F5] dark:hover:bg-[#171717] transition-colors text-left cursor-pointer"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">{tool.name}</p>
-                      <p className="text-xs text-[#71717A] dark:text-[#929292] font-mono tabular-nums mt-0.5">
-                        {tool.executionCount} runs · {formatRelativeTime(tool.lastUsedAt)}
+                        {toolsTab === 'favorites' ? (
+                          <>
+                            {tool.category} · {runtimeLabel(tool.runtime)} ·{' '}
+                            <span className={toolStatusColor(tool.status)}>{toolStatusLabel(tool.status)}</span>
+                          </>
+                        ) : (
+                          `${tool.executionCount} runs · ${formatRelativeTime(tool.lastUsedAt)}`
+                        )}
                       </p>
                     </div>
                     <ArrowRight className="w-4 h-4 text-[#71717A] dark:text-[#929292] shrink-0" />
@@ -313,80 +319,35 @@ export function DashboardView({
           </section>
         </div>
 
-        {/* Right column: Environment + Recent Reports + Plugins */}
-        <div className="space-y-6">
-          {/* Runtime & Network status */}
-          <section className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] p-4 space-y-3">
-            <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">System &amp; Network</h2>
-            <dl className="space-y-2 text-xs">
-              <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A] dark:text-[#929292]">Connectivity</dt>
-                <dd className={`font-medium ${platform.isOnline ? 'text-[#22C55E]' : 'text-[#EAB308]'}`}>
-                  {platform.isOnline ? 'Online' : 'Offline'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A] dark:text-[#929292]">Local API</dt>
-                <dd className="font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
-                  {health.boundHost}:{health.boundPort}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A] dark:text-[#929292]">Database</dt>
-                <dd className="font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
-                  {health.database.file} · {health.database.tableCount} tables
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A] dark:text-[#929292]">Runtime</dt>
-                <dd className="font-mono text-[#18181B] dark:text-[#F5F5F5]">
-                  {health.nodeVersion} · {health.platform}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A] dark:text-[#929292]">Memory (RSS)</dt>
-                <dd className="font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
-                  {formatBytes(health.memory.rssBytes)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A] dark:text-[#929292]">Uptime</dt>
-                <dd className="font-mono tabular-nums text-[#18181B] dark:text-[#F5F5F5]">
-                  {formatUptime(health.uptimeSeconds)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A] dark:text-[#929292]">Client OS</dt>
-                <dd className="capitalize text-[#18181B] dark:text-[#F5F5F5]">{platform.detectedOs}</dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* Recent reports */}
+        {/* Right: Recent Reports + Compact Plugins */}
+        <div className="space-y-5">
           <section className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-[#E4E4E7] dark:border-[#202020]">
-              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Recent Reports</h2>
+              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5] flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-[#38BDF8]" />
+                Recent Reports
+              </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
                 className="text-xs text-[#38BDF8] hover:underline cursor-pointer"
               >
-                View all
+                All
               </button>
             </div>
             {recentReports.length === 0 ? (
-              <div className="px-4 py-5 text-xs text-[#71717A] dark:text-[#929292]">No reports saved yet.</div>
+              <p className="px-4 py-6 text-xs text-[#71717A] dark:text-[#929292]">No reports yet.</p>
             ) : (
               <div className="divide-y divide-[#E4E4E7] dark:divide-[#202020]">
-                {recentReports.map((r) => (
+                {recentReports.slice(0, 4).map((r) => (
                   <button
                     key={r.id}
                     type="button"
                     onClick={() => onNavigate('reports')}
-                    className="w-full px-4 py-3 text-left hover:bg-[#F4F4F5] dark:hover:bg-[#171717] transition-colors cursor-pointer"
+                    className="w-full px-4 py-2.5 text-left hover:bg-[#F4F4F5] dark:hover:bg-[#171717] transition-colors cursor-pointer"
                   >
-                    <p className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">{r.title}</p>
-                    <p className="text-xs text-[#71717A] dark:text-[#929292] mt-0.5 tabular-nums">
+                    <p className="text-xs font-medium text-[#18181B] dark:text-[#F5F5F5] truncate">{r.title}</p>
+                    <p className="text-[11px] text-[#71717A] dark:text-[#929292] mt-0.5">
                       {r.category} · {formatRelativeTime(r.createdAt)}
                     </p>
                   </button>
@@ -395,10 +356,9 @@ export function DashboardView({
             )}
           </section>
 
-          {/* Installed plugins */}
           <section className="rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212] overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-[#E4E4E7] dark:border-[#202020]">
-              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Installed Plugins</h2>
+              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">Plugins</h2>
               <button
                 type="button"
                 onClick={() => onNavigate('plugins')}
@@ -408,12 +368,12 @@ export function DashboardView({
               </button>
             </div>
             <div className="divide-y divide-[#E4E4E7] dark:divide-[#202020]">
-              {plugins.map((p) => (
-                <div key={p.id} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              {plugins.slice(0, 5).map((p) => (
+                <div key={p.id} className="px-4 py-2 flex items-center justify-between gap-2 text-xs">
                   <span className="text-[#18181B] dark:text-[#F5F5F5] truncate">{p.name}</span>
                   <span className={`flex items-center gap-1 shrink-0 ${p.enabled ? 'text-[#22C55E]' : 'text-[#71717A] dark:text-[#929292]'}`}>
                     {p.enabled ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
-                    {p.enabled ? 'Enabled' : 'Off'}
+                    {p.enabled ? 'On' : 'Off'}
                   </span>
                 </div>
               ))}
@@ -421,6 +381,45 @@ export function DashboardView({
           </section>
         </div>
       </div>
+
+      {/* Expandable System Details (keeps info accessible without cluttering default view) */}
+      <details className="group rounded-lg border border-[#E4E4E7] dark:border-[#202020] bg-[#FFFFFF] dark:bg-[#121212]">
+        <summary className="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer text-xs font-medium text-[#71717A] dark:text-[#929292] hover:text-[#18181B] dark:hover:text-[#F5F5F5] list-none">
+          <span className="flex items-center gap-2">
+            <span className={`w-2 h-2 rounded-full ${health.database.ok ? 'bg-[#22C55E]' : 'bg-[#EF4444]'}`} />
+            System Details · {health.database.ok ? 'Database healthy' : 'Database degraded'} · {counts.vaultFiles} vault files
+          </span>
+          <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <dl className="px-4 pb-4 pt-2 border-t border-[#E4E4E7] dark:border-[#202020] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs">
+          <div>
+            <dt className="text-[#71717A] dark:text-[#929292]">Network</dt>
+            <dd className={`font-medium mt-0.5 ${platform.isOnline ? 'text-[#22C55E]' : 'text-[#EAB308]'}`}>
+              {platform.isOnline ? 'Online' : 'Offline'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[#71717A] dark:text-[#929292]">Endpoint</dt>
+            <dd className="font-mono mt-0.5 truncate">{health.boundHost}:{health.boundPort}</dd>
+          </div>
+          <div>
+            <dt className="text-[#71717A] dark:text-[#929292]">Database</dt>
+            <dd className="font-mono mt-0.5">{health.database.tableCount} tables</dd>
+          </div>
+          <div>
+            <dt className="text-[#71717A] dark:text-[#929292]">Runtime</dt>
+            <dd className="font-mono mt-0.5">{health.nodeVersion}</dd>
+          </div>
+          <div>
+            <dt className="text-[#71717A] dark:text-[#929292]">Memory</dt>
+            <dd className="font-mono mt-0.5">{formatBytes(health.memory.rssBytes)}</dd>
+          </div>
+          <div>
+            <dt className="text-[#71717A] dark:text-[#929292]">Uptime</dt>
+            <dd className="font-mono mt-0.5">{formatUptime(health.uptimeSeconds)}</dd>
+          </div>
+        </dl>
+      </details>
     </div>
   );
 }

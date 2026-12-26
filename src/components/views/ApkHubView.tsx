@@ -310,7 +310,7 @@ export function ApkHubView({
                 <Package className="w-9 h-9 mx-auto text-[#71717A] dark:text-[#929292]" />
                 <p className="text-sm font-medium text-[#18181B] dark:text-[#F5F5F5]">No public apps published yet</p>
                 <p className="text-xs text-[#71717A] dark:text-[#929292] max-w-md mx-auto">
-                  Register in the Developer Dashboard to upload your first Android APK. Every release gets its own public download page, SHA-256 checksum, QR code, and WhatsApp share link.
+                  Register in the Developer Dashboard to publish your first APK with checksums, QR code, and a shareable link.
                 </p>
                 <button
                   type="button"

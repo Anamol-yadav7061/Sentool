@@ -298,7 +298,7 @@ ${result.items
             Hybrid Intelligence Search
           </h1>
           <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            Search local files, OCR text, video transcripts, CSV/JSON datasets, GitHub repos, NIST NVD CVEs, Wikipedia, and custom configured providers.
+            Unified search across local assets, datasets, GitHub, CVEs, and configured providers.
           </p>
         </div>
 

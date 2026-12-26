@@ -354,7 +354,7 @@ export function DevToolboxView({ onNotify }: DevToolboxViewProps) {
           Developer Toolbox
         </h1>
         <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-          Local-first text/diff/regex/Markdown tools, JSON/XML/YAML/CSV formatters, Unicode/JWT codecs, WebCrypto hashing, QR encode/decode, and public GitHub repo inspection.
+          Text, JSON/XML/YAML, encoding, hashing, QR tools, and GitHub repo inspection.
         </p>
       </div>
 

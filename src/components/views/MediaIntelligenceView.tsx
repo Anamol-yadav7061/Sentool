@@ -1173,18 +1173,17 @@ export function MediaIntelligenceView({ onNotify, onNavigate, onDataChanged }: M
                             ) : null}
                           </div>
                         </div>
-                        <div className="h-1.5 rounded-full bg-[#E4E4E7] dark:bg-[#292929] overflow-hidden">
-                          <div
-                            className={`h-full transition-all ${
-                              activeJob.status === 'failed'
-                                ? 'bg-[#EF4444]'
-                                : activeJob.status === 'completed'
-                                  ? 'bg-[#22C55E]'
-                                  : 'bg-[#38BDF8]'
-                            }`}
-                            style={{ width: `${activeJob.progress}%` }}
-                          />
-                        </div>
+                        <progress
+                          value={activeJob.progress}
+                          max={100}
+                          className={`w-full h-1.5 rounded overflow-hidden ${
+                            activeJob.status === 'failed'
+                              ? 'accent-[#EF4444]'
+                              : activeJob.status === 'completed'
+                                ? 'accent-[#22C55E]'
+                                : 'accent-[#38BDF8]'
+                          }`}
+                        />
                         {activeJob.error ? <p className="text-[#EF4444]">{activeJob.error}</p> : null}
                       </div>
                     ) : null}

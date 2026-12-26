@@ -128,7 +128,7 @@ export function ReportsView({ onNotify, onDataChanged }: ReportsViewProps) {
             Report Center
           </h1>
           <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            Structured intelligence reports with project links, source references, privacy notices, and PDF, HTML, JSON, CSV, TXT, and Markdown exports.
+            Saved intelligence reports with PDF, HTML, JSON, CSV, TXT, and Markdown exports.
           </p>
         </div>
         <button

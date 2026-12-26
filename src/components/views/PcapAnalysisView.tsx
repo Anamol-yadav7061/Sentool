@@ -300,7 +300,7 @@ export function PcapAnalysisView({ onNotify, onDataChanged }: PcapAnalysisViewPr
             Network Intelligence &amp; PCAP Analysis
           </h1>
           <p className="text-sm text-[#71717A] dark:text-[#929292] mt-1">
-            Host interfaces, passive socket telemetry, DNS/TLS/HTTP diagnostics, IPv4/IPv6 utilities, and offline streaming <span className="font-mono">.pcap/.pcapng</span> dissection.
+            Host interfaces, DNS/TLS/HTTP checks, IP utilities, and offline <span className="font-mono">.pcap/.pcapng</span> analysis.
           </p>
         </div>
 
