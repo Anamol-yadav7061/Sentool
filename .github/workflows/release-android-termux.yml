@@ -1,4 +1,4 @@
-name: Validate PWA & Termux Release Readiness
+name: Validate Android Termux, NetHunter & PWA
 
 on:
   push:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  validate-pwa-and-termux:
-    name: Build PWA & Check Termux Installer
+  validate-android-termux:
+    name: Validate Termux/NetHunter Scripts & PWA Bundle
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,13 +22,18 @@ jobs:
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
 
       - name: Install dependencies
-        run: npm ci || npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Validate Termux installer syntax
-        run: bash -n scripts/install-termux.sh
+      - name: Validate Termux & Kali NetHunter scripts
+        run: |
+          bash -n scripts/install-termux.sh
+          bash -n scripts/install-nethunter.sh
+          bash -n scripts/install-linux.sh
+          bash -n scripts/build-deb.sh
+          bash -n scripts/uninstall.sh
 
       - name: Run automated test suite
         run: npm test
@@ -39,28 +44,29 @@ jobs:
       - name: Verify PWA manifest and icons
         run: |
           test -f dist/manifest.webmanifest
+          test -f dist/sw.js
           test -f dist/pwa-192x192.png
           test -f dist/pwa-512x512.png
           test -f dist/pwa-maskable-512x512.png
           test -f dist/apple-touch-icon.png
-          echo "PWA artifacts verified."
 
-      - name: Upload PWA & Termux bundle artifact
+      - name: Upload Android/Termux/NetHunter companion bundle
         uses: actions/upload-artifact@v4
         with:
-          name: sentool-pwa-and-termux
+          name: sentool-android-termux-pwa
           path: |
             dist/
             scripts/install-termux.sh
-          retention-days: 14
+            scripts/install-nethunter.sh
+            scripts/sentool-cli.mjs
+          retention-days: 30
 
-  android-wrapper-note:
-    name: Android APK Build Notice
+  android-apk-signing-note:
+    name: Signed APK Prerequisite Notice
     runs-on: ubuntu-latest
-    needs: validate-pwa-and-termux
+    needs: validate-android-termux
     steps:
-      - name: Honest platform build notice
+      - name: Document signed APK external requirement
         run: |
-          echo "Signed Android APK/AAB compilation requires Capacitor/Gradle setup and a release keystore."
-          echo "This workflow intentionally avoids fabricating unsigned or placeholder binaries."
-          echo "Use the PWA installer directly on Android Chrome or run scripts/install-termux.sh in Termux."
+          echo "Signed Android APK/AAB requires initializing Capacitor/Android project + release keystore secrets."
+          echo "See BUILD_GUIDE.md for exact reproducible APK build commands."

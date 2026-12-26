@@ -1,8 +1,14 @@
 node_modules/
 build/
 dist/
+dev-dist/
+release/
 coverage/
 data/
+!data/tessdata/
+!data/tessdata/*.traineddata.gz
+eng.traineddata
+hin.traineddata
 *.sqlite
 *.db
 *.db-wal

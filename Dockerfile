@@ -13,7 +13,7 @@ FROM node:22-alpine AS runtime
 
 WORKDIR /app
 RUN apk add --no-cache ffmpeg curl ca-certificates && \
-    mkdir -p /app/data/vault /app/data/visual /app/data/media /app/data/pcap /app/data/forensics /app/data/tmp && \
+    mkdir -p /app/data/vault /app/data/visual /app/data/media /app/data/pcap /app/data/forensics /app/data/tmp /app/data/tessdata && \
     chown -R node:node /app
 
 COPY --from=builder --chown=node:node /app/package.json ./
@@ -21,6 +21,7 @@ COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/server.ts ./server.ts
 COPY --from=builder --chown=node:node /app/server ./server
+COPY --from=builder --chown=node:node /app/data/tessdata ./data/tessdata
 
 USER node
 ENV NODE_ENV=production

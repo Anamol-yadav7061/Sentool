@@ -6,14 +6,13 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
-    name: Typecheck, Test & Production Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
+    name: Typecheck, Test, Shell Check & Build (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,11 +25,17 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Validate installer shell scripts
+        run: bash -n scripts/*.sh
+
       - name: Static typecheck (tsc --noEmit)
         run: npm run lint
 
       - name: Automated unit & security tests
         run: npm test
 
-      - name: Vite production bundle
+      - name: Vite production & PWA bundle
         run: npm run build
+
+      - name: CLI smoke check
+        run: node scripts/sentool-cli.mjs doctor

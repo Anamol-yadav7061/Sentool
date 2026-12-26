@@ -1,0 +1,68 @@
+name: Release macOS (Portable Bundle)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  macos-portable:
+    name: Build & Package macOS (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck, test, and build
+        run: |
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Package portable macOS bundle with .command launcher
+        run: |
+          VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          mkdir -p release/stage
+          cp -r dist server scripts public package.json server.ts .env.example README.md README_EN.md README_HI.md LICENSE release/stage/
+          if [ -d "data/tessdata" ]; then
+            mkdir -p release/stage/data/tessdata
+            cp -r data/tessdata/* release/stage/data/tessdata/
+          fi
+          cat > release/stage/start-sentool.command <<'EOF'
+          #!/usr/bin/env bash
+          cd "$(dirname "$0")"
+          export SENTOOL_HOST=127.0.0.1
+          export PORT=3000
+          open "http://127.0.0.1:3000" >/dev/null 2>&1 || true
+          exec node server.ts --prod
+          EOF
+          chmod +x release/stage/start-sentool.command
+          tar -czf "release/sentool-${VERSION}-macos-${{ matrix.arch }}.tar.gz" -C release/stage .
+          rm -rf release/stage
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentool-macos-${{ matrix.arch }}
+          path: release/*.tar.gz
+          retention-days: 30

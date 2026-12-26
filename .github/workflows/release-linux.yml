@@ -1,0 +1,60 @@
+name: Release Linux & Kali (.deb + tarball)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-packages:
+    name: Build Linux & Kali Packages (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate scripts & run tests
+        run: |
+          bash -n scripts/*.sh
+          npm run lint
+          npm test
+
+      - name: Build production frontend & PWA
+        run: npm run build
+
+      - name: Build real Debian/Kali .deb package
+        run: bash scripts/build-deb.sh
+
+      - name: Build portable Linux tarball
+        run: |
+          mkdir -p release
+          VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          tar -czf "release/sentool-${VERSION}-linux-${{ matrix.arch }}.tar.gz" \
+            dist server server.ts scripts public package.json data/tessdata .env.example README.md README_EN.md README_HI.md LICENSE
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentool-linux-${{ matrix.arch }}
+          path: release/*
+          retention-days: 30

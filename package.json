@@ -1,14 +1,15 @@
 {
-  "name": "react-example",
+  "name": "sentool",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
-    "start": "node server.ts",
+    "start": "node server.ts --prod",
+    "cli": "node scripts/sentool-cli.mjs",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist dev-dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts"
   },

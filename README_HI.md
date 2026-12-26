@@ -3,23 +3,39 @@
 **टैगलाइन:** One Platform. Unlimited Intelligence.  
 [Read in English (`README_EN.md`)](./README_EN.md) · [मुख्य `README.md` पर लौटें](./README.md)
 
-## SENTOOL क्या है?
+## परिचय
 
-SENTOOL एक एकीकृत प्लेटफॉर्म है जो पब्लिक OSINT रिसर्च, इमेज OCR और मेटाडेटा विश्लेषण, मीडिया इंस्पेक्शन, नेटवर्क डायग्नोस्टिक्स, PCAP विश्लेषण, डिजिटल फॉरेंसिक्स और डेवलपर टूल्स को एक ही जगह पर लाता है।
+SENTOOL एक एकीकृत, लोकल-फर्स्ट और ऑनलाइन-सक्षम OSINT, विज़ुअल इंटेलिजेंस, मीडिया विश्लेषण, नेटवर्क डायग्नोस्टिक्स, डिजिटल फॉरेंसिक्स और डेवलपर टूलकिट है। यह React, TypeScript, Tailwind CSS, Express और बिल्ट-इन SQLite (`node:sqlite`) पर बना है।
 
-### मुख्य मॉड्यूल
+## मुख्य विशेषताएँ
 - **OSINT Recon (बिना API Key के)**:
-  - **Domain Intel**: DNS रिकॉर्ड, SPF/DMARC/DKIM सेलेक्टर, TLS सर्टिफिकेट, `crt.sh` सबडोमेन, `abuse.ch URLhaus` जाँच और ThreatFox / AlienVault OTX / CISA KEV के आधिकारिक लिंक।
-  - **IP & ASN Intel**: रिवर्स DNS, RDAP जानकारी, `Shodan InternetDB` पैसिव पोर्ट्स/CVE और `RIPEstat` BGP नेटवर्क जानकारी।
-  - **Username & Profiles**: पब्लिक हैंडल जाँच और `WhatsMyName`, `Sherlock`, `Maigret`, GitHub के सीधे लिंक। (ध्यान दें: HTTP 200 मिलना किसी एक ही व्यक्ति के खाते का प्रमाण नहीं है।)
-  - **Email & Org**: ईमेल सिंटैक्स, MX/SPF/DMARC/DKIM सेलेक्टर, संगठन जानकारी और `Have I Been Pwned` / `h8mail` के आधिकारिक लिंक।
-  - **Social Public**: GitHub और Reddit के लिए पब्लिक JSON जाँच तथा YouTube, X, Instagram, Facebook, LinkedIn, TikTok और Telegram के लिए सीधे आधिकारिक ब्राउज़र लिंक (कोई लॉगिन या एंटी-बॉट बायपास नहीं)।
-- **Visual Intelligence**: ड्रैग-एंड-ड्रॉप, अपलोड और क्लिपबोर्ड पेस्ट (`Ctrl+V`)। लोकल इंग्लिश/हिन्दी Tesseract OCR, QR/बारकोड स्कैन, EXIF विश्लेषण और रिवर्स इमेज सर्च लिंक (Google Lens, Bing, TinEye, Yandex, Wikimedia Commons, Openverse)।
-- **Network & PCAP**: नेटवर्क इंटरफेस, DNS, HTTP/TLS जाँच और ऑफलाइन PCAP/PCAPNG पैकेट विश्लेषण।
-- **Digital Forensics**: फाइल सिग्नेचर, SHA-256/SHA-512 हैश, डुप्लीकेट पहचान, लॉग/JSON/CSV विश्लेषण और रीड-ओनली एविडेंस वॉल्ट।
-- **Tool Explorer + Open-Source Ecosystem**: बिल्ट-इन मॉड्यूल और 10 प्रसिद्ध ओपन-सोर्स टूल्स (Sherlock, Maigret, SpiderFoot, Recon-ng, theHarvester, h8mail, ExifTool, Tesseract, FFmpeg, Wireshark/tshark) की संदर्भ जानकारी।
-- **इंस्टॉल करने योग्य PWA**: मोबाइल और डेस्कटॉप ब्राउज़र में ऐप की तरह इंस्टॉल करें।
+  - **Domain Intel**: DNS, SPF/DMARC/DKIM सेलेक्टर, TLS सर्टिफिकेट, `crt.sh` सबडोमेन, `abuse.ch URLhaus` जाँच और ThreatFox / AlienVault OTX / CISA KEV लिंक।
+  - **IP & ASN Intel**: रिवर्स PTR, RDAP, `Shodan InternetDB` पैसिव पोर्ट्स/CVE और `RIPEstat` BGP नेटवर्क जानकारी।
+  - **Username & Profiles**: पब्लिक हैंडल जाँच और `WhatsMyName`, `Sherlock`, `Maigret`, GitHub लिंक। (ध्यान दें: HTTP `200` मिलना पहचान का प्रमाण नहीं है।)
+  - **Email & Org**: सिंटैक्स जाँच, MX/SPF/DMARC/DKIM सेलेक्टर और `Have I Been Pwned` / `h8mail` के आधिकारिक लिंक।
+  - **Social Public**: GitHub और Reddit के लिए पब्लिक JSON जाँच और YouTube, X, Instagram, Facebook, LinkedIn, TikTok व Telegram के सीधे ब्राउज़र लिंक।
+- **Visual Intelligence**: ड्रैग-एंड-ड्रॉप, अपलोड और क्लिपबोर्ड पेस्ट (`Ctrl+V`)। ऑफलाइन English/Hindi OCR, QR/बारकोड स्कैन, EXIF विश्लेषण और रिवर्स सर्च लिंक (Google Lens, Bing, TinEye, Yandex, Wikimedia Commons, Openverse)।
+- **Network & PCAP**: इंटरफेस, DNS/HTTP/TLS जाँच और ऑफलाइन `.pcap` / `.pcapng` पैकेट विश्लेषण।
+- **Digital Forensics**: फाइल सिग्नेचर, SHA-256/SHA-512 हैश, डुप्लीकेट पहचान, लॉग/JSON/CSV जाँच और रीड-ओनली Secure Vault।
+- **CLI हेल्पर**: `node scripts/sentool-cli.mjs` (`version`, `doctor`, `health`, `hash`, `start`)।
 
-## ज़िम्मेदार उपयोग
+## ऑफलाइन बनाम ऑनलाइन क्षमताएँ
+- **100% ऑफलाइन**: लोकल OCR (`eng`/`hin`), इमेज मेटाडेटा/हैश, QR स्कैन, ऑफलाइन PCAP विश्लेषण, फॉरेंसिक हैशिंग, डेवलपर टूल्स और SQLite वॉल्ट।
+- **ऑनलाइन (बिना अनिवार्य API Key)**: DNS, RDAP, `crt.sh`, `Shodan InternetDB`, `RIPEstat`, `abuse.ch URLhaus`, GitHub, Reddit और आधिकारिक ब्राउज़र लिंक।
 
-SENTOOL का उपयोग केवल वैध रिसर्च, डिफेंसिव सिक्योरिटी, डिजिटल फॉरेंसिक्स और पढ़ाई के लिए करें। किसी भी वेबसाइट के लॉगिन, CAPTCHA या निजी डेटा को बायपास करने का प्रयास न करें।
+## प्लेटफॉर्म सपोर्ट मैट्रिक्स
+| प्लेटफॉर्म | पैकेजिंग | स्थिति / नोट |
+|---|---|---|
+| **Web / PWA** | इंस्टॉल करने योग्य PWA + localhost | प्रोडक्शन बिल्ड सत्यापित (`dist/`) |
+| **Linux / Kali Linux** | `scripts/install-linux.sh`, `.deb`, `.tar.gz` | x86_64 और ARM64 वर्कफ़्लो तैयार |
+| **Android Termux** | `scripts/install-termux.sh` | बिना Root के ARM64 localhost मोड |
+| **Kali NetHunter** | `scripts/install-nethunter.sh` | बिना Root के ARM64 CLI व वेब मोड |
+| **Windows 10/11** | पोर्टेबल `.zip` (`release-windows.yml`) | साइन्ड `.exe`/`.msi` के लिए Tauri/WiX व सर्टिफिकेट आवश्यक |
+| **macOS** | पोर्टेबल `.tar.gz` (`release-macos.yml`) | साइन्ड `.dmg` के लिए Apple Developer ID आवश्यक |
+| **Android APK / iOS IPA** | PWA तैयार + CI जाँच वर्कफ़्लो | साइन्ड ऐप के लिए Capacitor + SDK + साइनिंग की आवश्यक |
+| **Docker** | `Dockerfile` + `docker-compose.yml` | डिफ़ॉल्ट रूप से `127.0.0.1:3000` पर सीमित |
+
+## सीमाएँ और ज़िम्मेदार उपयोग
+- लॉगिन, CAPTCHA या एंटी-बॉट सुरक्षा को बायपास नहीं किया जाता।
+- केवल वैध रिसर्च, डिफेंसिव सिक्योरिटी और पढ़ाई के लिए उपयोग करें।
+- इंस्टॉलेशन, अपडेट, अनइंस्टॉल और समस्या समाधान के लिए [`INSTALLATION_HI.md`](./INSTALLATION_HI.md) तथा बिल्ड गाइड के लिए [`BUILD_GUIDE.md`](./BUILD_GUIDE.md) देखें।

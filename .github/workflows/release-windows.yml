@@ -1,0 +1,59 @@
+name: Release Windows (Portable ZIP)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-portable:
+    name: Build & Package Windows 10/11 Portable ZIP
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck, test, and build
+        run: |
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Package portable Windows ZIP with launcher
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force -Path release, release/stage | Out-Null
+          Copy-Item -Recurse -Force dist, server, scripts, public, package.json, server.ts, .env.example, README.md, README_EN.md, README_HI.md, LICENSE release/stage/
+          if (Test-Path data/tessdata) {
+            New-Item -ItemType Directory -Force -Path release/stage/data/tessdata | Out-Null
+            Copy-Item -Recurse -Force data/tessdata/* release/stage/data/tessdata/
+          }
+          @"
+          @echo off
+          set SENTOOL_HOST=127.0.0.1
+          set PORT=3000
+          echo Starting SENTOOL on http://127.0.0.1:3000 ...
+          node server.ts --prod
+          "@ | Set-Content -Encoding ASCII release/stage/start-sentool.bat
+          Compress-Archive -Path release/stage/* -DestinationPath "release/sentool-$version-windows-portable.zip" -Force
+          Remove-Item -Recurse -Force release/stage
+
+      - name: Upload Windows portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentool-windows-portable
+          path: release/*.zip
+          retention-days: 30

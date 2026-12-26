@@ -1,0 +1,35 @@
+name: Validate iOS PWA & Xcode Readiness
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  ios-pwa-check:
+    name: Verify iOS/iPadOS Home-Screen PWA Assets
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies & build PWA
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Verify iOS meta tags and apple-touch-icon
+        run: |
+          grep -q "apple-mobile-web-app-capable" dist/index.html
+          grep -q "apple-touch-icon.png" dist/index.html
+          test -f dist/apple-touch-icon.png
+          echo "iOS Safari PWA ready. Signed IPA compilation requires an Apple Developer certificate and Capacitor/Xcode project (see BUILD_GUIDE.md)."
