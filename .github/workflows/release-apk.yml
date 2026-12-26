@@ -1,63 +1,129 @@
-name: Android APK Readiness Check (Standalone)
+name: Auto APK Build & Release
 
-# IMPORTANT:
-# SENTOOL previously referenced Master-Automation-Android's reusable APK workflow,
-# which hardcoded an unrelated package ID and expected Master-Automation's KEYSTORE_BASE64.
-# That call has been removed intentionally.
-#
-# SENTOOL's backend requires Express + built-in node:sqlite (Node.js 22+).
-# A plain Android WebView cannot execute the Node.js backend; shipping a bare WebView APK
-# would fail all API calls and falsely appear "offline".
-#
-# Recommended Android modes:
-#   1. Termux + localhost server (scripts/install-termux.sh) + Chrome/Brave PWA
-#   2. Future Capacitor Android wrapper with explicit remote/Termux backend configuration
+# What this workflow does (honest & automatic):
+# 1. If any *.apk file is ADDED in a push -> publishes it to GitHub Release (tag: apks).
+# 2. If a REAL native Android Gradle project exists (./gradlew + android/app/src/main/AndroidManifest.xml)
+#    -> builds a DEBUG APK (Gradle debug keystore, no private signing secret requested) and publishes it.
+# 3. If no APK was added and no native Android project exists -> exits successfully with a clear message.
+#    (SENTOOL's backend needs Node.js + node:sqlite; a fake bare-WebView APK is intentionally NOT created.)
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - "android/**"
-      - "gradlew"
-      - ".github/workflows/release-apk.yml"
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'Optional release note'
+        required: false
+        default: ''
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: auto-apk-${{ github.repository }}
+  cancel-in-progress: false
 
 jobs:
-  check-android-project:
-    name: Check Native Android Project Presence
+  apk:
+    name: Detect / Build / Publish APK
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
 
-      - name: Detect real SENTOOL Android Gradle project
-        id: detect
+      - name: Detect mode
+        id: mode
+        shell: bash
         run: |
-          if [ -f "./gradlew" ] && [ -f "./android/app/src/main/AndroidManifest.xml" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Real Android project detected."
+          set -euo pipefail
+          ADDED_APK=$(git diff --name-only --diff-filter=A HEAD~1 HEAD 2>/dev/null | grep -Ei '\.apk$' | head -n 1 || true)
+          if [ -z "$ADDED_APK" ]; then
+            ADDED_APK=$(git ls-files '*.apk' '*.APK' | head -n 1 || true)
+            FROM_REPO="true"
           else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "STATUS: No native Android Gradle project (./gradlew + android/app/src/main/AndroidManifest.xml) exists in SENTOOL."
-            echo "SKIPPED honestly: No fake or bare WebView APK was built, and no external repo keystore secret is requested."
-            echo "For Android today, use Chrome/Brave PWA or run scripts/install-termux.sh inside Termux (ARM64)."
-            echo "See BUILD_GUIDE.md for Capacitor + Android SDK + keystore setup instructions."
+            FROM_REPO="false"
           fi
+          HAS_ANDROID="false"
+          if [ -f "./gradlew" ] && [ -f "./android/app/src/main/AndroidManifest.xml" ]; then
+            HAS_ANDROID="true"
+          fi
+          echo "added_apk=$ADDED_APK" >> "$GITHUB_OUTPUT"
+          echo "from_repo=$FROM_REPO" >> "$GITHUB_OUTPUT"
+          echo "has_android=$HAS_ANDROID" >> "$GITHUB_OUTPUT"
+          echo "Added APK: ${ADDED_APK:-none}"
+          echo "Has native Android project: $HAS_ANDROID"
 
-      - name: Build debug APK (only when real Android project exists)
-        if: steps.detect.outputs.ready == 'true'
+      - name: Setup Java (only for native Android build)
+        if: steps.mode.outputs.has_android == 'true' && steps.mode.outputs.added_apk == ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK (only for native Android build)
+        if: steps.mode.outputs.has_android == 'true' && steps.mode.outputs.added_apk == ''
+        uses: android-actions/setup-android@v3
+
+      - name: Build debug APK (real Gradle project only)
+        if: steps.mode.outputs.has_android == 'true' && steps.mode.outputs.added_apk == ''
+        shell: bash
         run: |
+          set -euo pipefail
           chmod +x ./gradlew
-          ./gradlew :app:assembleDebug --no-daemon
-          ls -lh android/app/build/outputs/apk/debug/*.apk
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          APK=$(ls -t android/app/build/outputs/apk/debug/*.apk | head -n 1)
+          mkdir -p release
+          NAME="sentool-debug-${GITHUB_SHA::7}.apk"
+          cp "$APK" "release/$NAME"
+          echo "APK_PATH=release/$NAME" >> "$GITHUB_ENV"
+          echo "APK_NAME=$NAME" >> "$GITHUB_ENV"
 
-      - name: Upload debug APK artifact
-        if: steps.detect.outputs.ready == 'true'
+      - name: Prepare added APK for release
+        if: steps.mode.outputs.added_apk != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="${{ steps.mode.outputs.added_apk }}"
+          mkdir -p release
+          cp "$APK" "release/$(basename "$APK")"
+          echo "APK_PATH=release/$(basename "$APK")" >> "$GITHUB_ENV"
+          echo "APK_NAME=$(basename "$APK")" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        if: env.APK_PATH != ''
         uses: actions/upload-artifact@v4
         with:
-          name: sentool-android-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: android-apk
+          path: ${{ env.APK_PATH }}
           retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        if: env.APK_PATH != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="apks"
+          TITLE="SENTOOL Android APKs (Auto)"
+          NOTE="${{ github.event.inputs.note }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$APK_PATH" --title "$TITLE" --notes "Automated APK uploads/builds for SENTOOL. ${NOTE}"
+          else
+            gh release upload "$TAG" "$APK_PATH" --clobber
+            if [ -n "$NOTE" ]; then gh release edit "$TAG" --notes "Automated APK uploads/builds for SENTOOL. ${NOTE}"; fi
+          fi
+          echo "Published $APK_NAME to release tag: $TAG"
+
+      - name: No APK to build (honest status)
+        if: env.APK_PATH == ''
+        shell: bash
+        run: |
+          echo "No *.apk file was added and no native Android Gradle project exists."
+          echo "SENTOOL backend requires Node.js + node:sqlite; a fake bare-WebView APK was NOT created."
+          echo "To enable auto APK builds: add a real Android Gradle project at ./gradlew + android/app/src/main/AndroidManifest.xml"
+          echo "For Android today: use scripts/install-termux.sh (Termux) or the PWA."
