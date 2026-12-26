@@ -31,6 +31,8 @@ jobs:
 
       - name: Compute next version
         id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -42,17 +44,21 @@ jobs:
             IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
             NEXT="v${MAJOR}.${MINOR}.$((PATCH + 1))"
           fi
+          TAG_EXISTS="false"
           if git ls-remote --exit-code --tags origin "refs/tags/${NEXT}" >/dev/null 2>&1; then
-            echo "Tag ${NEXT} already exists — skipping."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "next=${NEXT}" >> "$GITHUB_OUTPUT"
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-            echo "Next version: ${NEXT} (previous tag: ${LATEST:-none})"
+            TAG_EXISTS="true"
           fi
+          RELEASE_EXISTS="false"
+          if gh release view "$NEXT" >/dev/null 2>&1; then
+            RELEASE_EXISTS="true"
+          fi
+          echo "next=${NEXT}" >> "$GITHUB_OUTPUT"
+          echo "tag_exists=${TAG_EXISTS}" >> "$GITHUB_OUTPUT"
+          echo "release_exists=${RELEASE_EXISTS}" >> "$GITHUB_OUTPUT"
+          echo "Next: ${NEXT} (previous: ${LATEST:-none}, tag: ${TAG_EXISTS}, release: ${RELEASE_EXISTS})"
 
       - name: Create and push version tag
-        if: steps.ver.outputs.skip != 'true'
+        if: steps.ver.outputs.tag_exists != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -60,10 +66,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$NEXT" -m "SENTOOL ${NEXT} — automatic verified cross-platform release"
-          git push origin "$NEXT"
+          # Tolerate a concurrent tag creation by the release publisher.
+          git push origin "$NEXT" || git ls-remote --exit-code --tags origin "refs/tags/${NEXT}"
 
       - name: Dispatch Cross-Platform GitHub Release
-        if: steps.ver.outputs.skip != 'true'
+        if: steps.ver.outputs.release_exists != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
