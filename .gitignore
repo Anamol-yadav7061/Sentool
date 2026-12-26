@@ -4,9 +4,11 @@ dist/
 dev-dist/
 release/
 coverage/
-data/
-!data/tessdata/
-!data/tessdata/*.traineddata.gz
+/data/
+!/data/tessdata/
+!/data/tessdata/*.traineddata.gz
+!src/data/
+!src/data/osintEcosystem.ts
 eng.traineddata
 hin.traineddata
 *.sqlite
