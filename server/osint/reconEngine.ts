@@ -18,16 +18,23 @@ import type {
 } from '../../src/types/mediaOsint.ts';
 
 function getProviderCred(providerId: string): { enabled: boolean; endpointUrl: string; apiKey: string; authHeader: string } {
-  const row = db
-    .prepare(
-      `SELECT p.enabled, p.endpoint_url, s.encrypted_key, s.auth_header
-       FROM search_providers p
-       LEFT JOIN provider_secrets s ON s.provider_id = p.id
-       WHERE p.id = ?`
-    )
-    .get(providerId) as
+  let row:
     | { enabled: number; endpoint_url: string; encrypted_key: string | null; auth_header: string | null }
     | undefined;
+  try {
+    row = db
+      .prepare(
+        `SELECT p.enabled, p.endpoint_url, s.encrypted_key, s.auth_header
+         FROM search_providers p
+         LEFT JOIN provider_secrets s ON s.provider_id = p.id
+         WHERE p.id = ?`
+      )
+      .get(providerId) as typeof row;
+  } catch {
+    // Engine can be imported before initDatabase() (e.g. standalone unit tests);
+    // fail closed with no credentials rather than crashing.
+    return { enabled: false, endpointUrl: '', apiKey: '', authHeader: 'Authorization' };
+  }
   if (!row) return { enabled: false, endpointUrl: '', apiKey: '', authHeader: 'Authorization' };
   return {
     enabled: Boolean(row.enabled),
