@@ -66,6 +66,7 @@ import { createNetworkDiagnosticsRouter as createNetworkRouter } from './network
 import { createForensicsRouter } from './forensics/routes.ts';
 import { collectSystemSnapshot, createSystemRouter } from './system/routes.ts';
 import { createDevRouter } from './dev/routes.ts';
+import { createApkHubRouter } from './apkdist/routes.ts';
 
 function detectBinary(cmd: string): boolean {
   try {
@@ -391,7 +392,8 @@ export function createApiRouter(boundHost: string, boundPort: number): Router {
     if (
       req.path === '/health' ||
       req.path === '/security/auth-status' ||
-      req.path === '/security/login'
+      req.path === '/security/login' ||
+      req.path.startsWith('/apk-hub')
     ) {
       next();
       return;
@@ -605,6 +607,7 @@ export function createApiRouter(boundHost: string, boundPort: number): Router {
   router.use('/forensics', createForensicsRouter());
   router.use('/system', createSystemRouter());
   router.use('/dev', createDevRouter());
+  router.use('/apk-hub', createApkHubRouter());
   router.use('/', createOsintRouter());
 
   router.get('/health', (_req: Request, res: Response) => {

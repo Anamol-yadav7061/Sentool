@@ -1,0 +1,22 @@
+# Replace apps.example.com with your custom domain.
+# Caddy automatically provisions and renews Let's Encrypt HTTPS certificates.
+
+apps.example.com {
+    encode gzip zstd
+
+    # Allow large chunked APK uploads up to 200 MB
+    request_body {
+        max_size 200MB
+    }
+
+    reverse_proxy 127.0.0.1:3000 {
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Forwarded-Host {host}
+    }
+
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+}

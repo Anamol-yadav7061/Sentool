@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: sentool-apk-hub
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: node server.ts --prod
+    healthCheckPath: /api/apk-hub/config
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SENTOOL_HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: SENTOOL_APK_STORAGE_DIR
+        value: /var/data/sentool-apk-store
+      - key: SENTOOL_APK_MAX_MB
+        value: "150"
+      - key: SENTOOL_APK_QUOTA_MB
+        value: "500"
+      - key: SENTOOL_APK_STORAGE_BACKEND
+        value: local-filesystem
+    disk:
+      name: sentool-apk-data
+      mountPath: /var/data
+      sizeGB: 10

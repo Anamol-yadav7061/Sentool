@@ -23,6 +23,7 @@ import {
   FileSearch,
   Code2,
   Cpu,
+  Package,
 } from 'lucide-react';
 import type { NavSection, SentoolTool } from '@/src/types/sentool';
 import { toolStatusLabel } from './format';
@@ -78,6 +79,7 @@ export function CommandPalette({
       { id: 'nav-devtools', label: 'Developer Toolbox', hint: 'Text, JSON/XML/YAML, WebCrypto & QR', group: 'Navigation', icon: Code2, action: () => onNavigate('devtools') },
       { id: 'nav-system', label: 'System Intelligence', hint: 'Hardware, storage, processes & platform matrix', group: 'Navigation', icon: Cpu, action: () => onNavigate('system') },
       { id: 'nav-investigations', label: 'Investigation Projects', hint: 'Cases, entity graph, notes & exports', group: 'Navigation', icon: Briefcase, action: () => onNavigate('investigations') },
+      { id: 'nav-apkhub', label: 'App Hub (APK Distribution)', hint: 'Upload, verify, share & download Android APKs', group: 'Navigation', icon: Package, action: () => onNavigate('apkhub') },
       { id: 'nav-search', label: 'Search Everything', hint: 'Local, online & hybrid', group: 'Navigation', icon: Search, action: () => onNavigate('search') },
       { id: 'nav-tools', label: 'Tool Explorer', hint: 'Browse all modules', group: 'Navigation', icon: Wrench, action: () => onNavigate('tools') },
       { id: 'nav-terminal', label: 'Integrated Terminal', hint: 'Safe engine console', group: 'Navigation', icon: Terminal, action: () => onNavigate('terminal') },

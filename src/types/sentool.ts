@@ -65,6 +65,7 @@ export type NavSection =
   | 'devtools'
   | 'system'
   | 'investigations'
+  | 'apkhub'
   | 'search'
   | 'tools'
   | 'terminal'

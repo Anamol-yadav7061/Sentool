@@ -27,6 +27,7 @@ import {
   FileSearch,
   Code2,
   Cpu,
+  Package,
 } from 'lucide-react';
 import type { NavSection } from '@/src/types/sentool';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -61,6 +62,7 @@ const PRIMARY_NAV: { id: NavSection; label: string; icon: React.ComponentType<{ 
 
 const WORKSPACE_NAV: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'investigations', label: 'Investigations', icon: Briefcase },
+  { id: 'apkhub', label: 'App Hub', icon: Package },
   { id: 'activity', label: 'Activity Logs', icon: Activity },
   { id: 'reports', label: 'Report Center', icon: FileText },
   { id: 'vault', label: 'Secure Vault', icon: FolderLock },

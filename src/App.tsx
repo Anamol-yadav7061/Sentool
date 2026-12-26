@@ -22,6 +22,7 @@ import { PcapAnalysisView } from './components/views/PcapAnalysisView';
 import { ForensicsView } from './components/views/ForensicsView';
 import { DevToolboxView } from './components/views/DevToolboxView';
 import { SystemIntelView } from './components/views/SystemIntelView';
+import { ApkHubView } from './components/views/ApkHubView';
 import { sentoolApi } from './services/api';
 import { onAuthRequired, setRemoteBearerToken } from './services/authToken';
 import { cacheToolsLocally, readCachedTools, readStoredTheme, saveStoredTheme } from './core/offlineStore';
@@ -43,6 +44,7 @@ const SECTION_LABELS: Record<NavSection, string> = {
   terminal: 'Integrated Terminal',
   favorites: 'Favorites',
   investigations: 'Investigations',
+  apkhub: 'App Hub',
   activity: 'Activity Logs',
   reports: 'Report Center',
   vault: 'Secure Vault',
@@ -52,8 +54,24 @@ const SECTION_LABELS: Record<NavSection, string> = {
   docs: 'Documentation',
 };
 
+function parseAppsPath(): { standalone: boolean; slug: string | null } {
+  if (typeof window === 'undefined') return { standalone: false, slug: null };
+  const p = window.location.pathname;
+  if (p === '/apps' || p === '/apps/') return { standalone: true, slug: null };
+  if (p.startsWith('/apps/')) {
+    const rest = decodeURIComponent(p.slice('/apps/'.length)).split('/')[0];
+    return { standalone: true, slug: rest || null };
+  }
+  return { standalone: false, slug: null };
+}
+
 export default function App() {
-  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [initialAppsRoute] = useState(() => parseAppsPath());
+  const [activeSection, setActiveSection] = useState<NavSection>(
+    initialAppsRoute.standalone ? 'apkhub' : 'dashboard'
+  );
+  const [apkHubStandalone, setApkHubStandalone] = useState(initialAppsRoute.standalone);
+  const [apkHubSlug, setApkHubSlug] = useState<string | null>(initialAppsRoute.slug);
   const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
   const [visualTabSeed, setVisualTabSeed] = useState<VisualTab>('overview');
   const [theme, setTheme] = useState<'dark' | 'light'>(() => readStoredTheme());
@@ -90,6 +108,23 @@ export default function App() {
     else root.classList.remove('dark');
     saveStoredTheme(theme);
   }, [theme]);
+
+  // Monitor browser history for /apps and /apps/:slug shareable links
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = parseAppsPath();
+      if (parsed.standalone) {
+        setApkHubStandalone(true);
+        setApkHubSlug(parsed.slug);
+        setActiveSection('apkhub');
+      } else {
+        setApkHubStandalone(false);
+        setApkHubSlug(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Monitor browser online/offline state
   useEffect(() => {
@@ -179,6 +214,21 @@ export default function App() {
   const handleNavigate = (section: NavSection) => {
     setSelectedToolId(null);
     setActiveSection(section);
+    if (section !== 'apkhub' && typeof window !== 'undefined' && window.location.pathname.startsWith('/apps')) {
+      setApkHubStandalone(false);
+      setApkHubSlug(null);
+      window.history.pushState({}, '', '/');
+    }
+  };
+
+  const handleApkSlugChange = (slug: string | null) => {
+    setApkHubSlug(slug);
+    if (typeof window !== 'undefined') {
+      const target = slug ? `/apps/${encodeURIComponent(slug)}` : '/apps';
+      if (window.location.pathname !== target) {
+        window.history.pushState({}, '', target);
+      }
+    }
   };
 
   const handleOpenTool = (toolId: string) => {
@@ -219,6 +269,28 @@ export default function App() {
     }
     return items;
   }, [activeSection, selectedToolId, tools]);
+
+  if (apkHubStandalone) {
+    return (
+      <>
+        <ApkHubView
+          standalone
+          initialSlug={apkHubSlug}
+          onSlugChange={handleApkSlugChange}
+          onExitStandalone={() => {
+            setApkHubStandalone(false);
+            setActiveSection('dashboard');
+            if (typeof window !== 'undefined') window.history.pushState({}, '', '/');
+          }}
+          onNotify={notify}
+        />
+        <ToastStack
+          toasts={toasts}
+          onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -284,6 +356,14 @@ export default function App() {
 
         {activeSection === 'investigations' && (
           <InvestigationsView onNotify={notify} onDataChanged={() => void refreshData()} />
+        )}
+
+        {activeSection === 'apkhub' && (
+          <ApkHubView
+            initialSlug={apkHubSlug}
+            onSlugChange={handleApkSlugChange}
+            onNotify={notify}
+          />
         )}
 
         {activeSection === 'search' && (
