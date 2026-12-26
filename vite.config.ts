@@ -5,8 +5,10 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({mode}) => {
   return {
+    // Pages build uses "/Sentool/" subpath; local/self-hosted builds stay at "/".
+    base: mode === 'pages' ? '/Sentool/' : '/',
     plugins: [
       react(),
       tailwindcss(),

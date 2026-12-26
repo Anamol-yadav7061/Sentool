@@ -9,6 +9,8 @@
 [![License](https://img.shields.io/github/license/Anamol-yadav7061/Sentool?style=for-the-badge)](./LICENSE)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=node.js)](https://nodejs.org/)
 
+> 🌐 **Live Website (GitHub Pages):** [anamol-yadav7061.github.io/Sentool](https://anamol-yadav7061.github.io/Sentool/) · 📦 **[Download v1.0.0](https://github.com/Anamol-yadav7061/Sentool/releases/tag/v1.0.0)**
+>
 > **Language / भाषा:** 🇬🇧 **English (default)** · [🇮🇳 हिन्दी में पढ़ें / Read in Hindi](#हिन्दी-में-पढ़ें--read-in-hindi) · [Full English Guide](./README_EN.md) · [पूर्ण हिन्दी गाइड](./README_HI.md)
 
 ![SENTOOL — Verified Build Status](./assets/sentool-status.svg)
