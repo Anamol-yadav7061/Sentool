@@ -19,6 +19,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
+      - name: Sync package version with release tag
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.argv[1];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" "$V"
       - run: npm install --no-audit --no-fund
       - run: bash -n scripts/*.sh && npm run lint && npm test && npm run build
       - run: bash scripts/build-deb.sh
@@ -42,6 +47,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
+      - name: Sync package version with release tag
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.argv[1];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" "$V"
       - run: npm install --no-audit --no-fund
       - run: npm run lint && npm test && npm run build
       - run: bash scripts/build-deb.sh
@@ -64,6 +74,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
+      - name: Sync package version with release tag
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.argv[1];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" "$V"
       - run: npm install --no-audit --no-fund
       - run: npm run lint && npm test && npm run build
       - shell: pwsh
@@ -98,6 +113,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
+      - name: Sync package version with release tag
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.argv[1];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" "$V"
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: |
@@ -121,6 +141,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
+      - name: Sync package version with release tag
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.argv[1];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')" "$V"
       - run: npm install --no-audit --no-fund
       - run: npm run lint && npm test && npm run build
       - run: |
@@ -151,7 +176,7 @@ jobs:
     needs: [build-linux, build-linux-arm64, build-windows, build-termux-pwa, build-macos]
     if: >-
       always() &&
-      startsWith(github.ref, 'refs/tags/v') &&
+      (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref_name, 'v')) &&
       needs.build-linux.result == 'success' &&
       needs.build-windows.result == 'success' &&
       needs.build-termux-pwa.result == 'success'
@@ -172,7 +197,11 @@ jobs:
         with:
           generate_release_notes: true
           body: |
+            ![SENTOOL — Animated Banner](https://raw.githubusercontent.com/Anamol-yadav7061/Sentool/${{ github.ref_name }}/assets/sentool-banner.svg)
+
             ## SENTOOL ${{ github.ref_name }} — Verified Cross-Platform Release
+
+            **One Platform. Unlimited Intelligence.** Local-first OSINT, visual/media intelligence, offline PCAP & digital forensics toolkit. English is the default language; see [README.md](https://github.com/Anamol-yadav7061/Sentool/blob/main/README.md) for the Hindi toggle.
 
             - **Linux / Kali Linux (`x86_64` & `arm64` when runner available)**: Install `.deb` (e.g. `sudo apt install ./sentool_*_amd64.deb`), or extract the matching tarball and run `SENTOOL_HOST=127.0.0.1 PORT=3000 npm run start`.
             - **Windows 10/11 (Portable ZIP)**: Extract and run `start-sentool.bat` (requires Node.js 22+).

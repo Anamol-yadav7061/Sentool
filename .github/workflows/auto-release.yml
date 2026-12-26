@@ -1,0 +1,74 @@
+name: Auto Version & Release on Push
+
+# Every push to main creates the next patch version tag (v1.0.0 -> v1.0.1 -> v1.0.2 ...)
+# and triggers the Cross-Platform GitHub Release workflow for that tag automatically.
+# Uses GITHUB_TOKEN only; no private keys or secrets are requested.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: auto-version-release
+  cancel-in-progress: false
+
+jobs:
+  bump-tag-release:
+    name: Bump version, tag & dispatch release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (full history + tags)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Compute next version
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --tags --force origin
+          LATEST=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1 || true)
+          if [ -z "$LATEST" ]; then
+            NEXT="v1.0.1"
+          else
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
+            NEXT="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/${NEXT}" >/dev/null 2>&1; then
+            echo "Tag ${NEXT} already exists — skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "next=${NEXT}" >> "$GITHUB_OUTPUT"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "Next version: ${NEXT} (previous tag: ${LATEST:-none})"
+          fi
+
+      - name: Create and push version tag
+        if: steps.ver.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEXT="${{ steps.ver.outputs.next }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$NEXT" -m "SENTOOL ${NEXT} — automatic verified cross-platform release"
+          git push origin "$NEXT"
+
+      - name: Dispatch Cross-Platform GitHub Release
+        if: steps.ver.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEXT="${{ steps.ver.outputs.next }}"
+          gh workflow run "Cross-Platform GitHub Release" --ref "$NEXT"
+          echo "Dispatched Cross-Platform GitHub Release for ${NEXT}"
