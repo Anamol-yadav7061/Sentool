@@ -32,8 +32,10 @@ SENTOOL एक एकीकृत, लोकल-फर्स्ट और ऑन
 | **Kali NetHunter** | `scripts/install-nethunter.sh` | बिना Root के ARM64 CLI व वेब मोड |
 | **Windows 10/11** | पोर्टेबल `.zip` (`release-windows.yml`) | साइन्ड `.exe`/`.msi` के लिए Tauri/WiX व सर्टिफिकेट आवश्यक |
 | **macOS** | पोर्टेबल `.tar.gz` (`release-macos.yml`) | साइन्ड `.dmg` के लिए Apple Developer ID आवश्यक |
-| **Android APK / iOS IPA** | PWA तैयार + CI जाँच वर्कफ़्लो | साइन्ड ऐप के लिए Capacitor + SDK + साइनिंग की आवश्यक |
+| **Android APK / iOS IPA** | PWA तैयार; `release-apk.yml` रियल Gradle प्रोजेक्ट जाँचता है | नकली WebView APK नहीं (बैकएंड को Node.js 22+ / Termux चाहिए); साइन्ड ऐप के लिए Capacitor + SDK + आपकी अपनी साइनिंग की आवश्यक |
 | **Docker** | `Dockerfile` + `docker-compose.yml` | डिफ़ॉल्ट रूप से `127.0.0.1:3000` पर सीमित |
+
+> **OCR भाषा डेटा**: `data/tessdata/*.traineddata.gz` में `eng` और `hin` पैक रखे जाते हैं (`@tesseract.js-data/*` से स्वचालित रूप से कॉपी या अनुपस्थित होने पर पहली बार उपयोग में Tesseract.js द्वारा डाउनलोड)। स्थिति देखने के लिए `node scripts/sentool-cli.mjs doctor` चलाएँ।
 
 ## सीमाएँ और ज़िम्मेदार उपयोग
 - लॉगिन, CAPTCHA या एंटी-बॉट सुरक्षा को बायपास नहीं किया जाता।

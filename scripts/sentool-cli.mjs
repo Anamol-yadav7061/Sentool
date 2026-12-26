@@ -43,7 +43,12 @@ async function run() {
     const major = Number(process.versions.node.split('.')[0]);
     console.log(`SQLite   : ${major >= 22 ? 'OK (built-in node:sqlite)' : 'REQUIRES Node 22+'}`);
     console.log(`Dist PWA : ${fs.existsSync(path.join(rootDir, 'dist', 'manifest.webmanifest')) ? 'OK' : 'Missing (run npm run build)'}`);
-    console.log(`OCR Data : ${fs.existsSync(path.join(rootDir, 'data', 'tessdata', 'eng.traineddata.gz')) ? 'OK (eng+hin)' : 'Not bundled'}`);
+    const hasEng = fs.existsSync(path.join(rootDir, 'data', 'tessdata', 'eng.traineddata.gz')) || fs.existsSync(path.join(rootDir, 'data', 'tessdata', 'eng.traineddata'));
+    const hasHin = fs.existsSync(path.join(rootDir, 'data', 'tessdata', 'hin.traineddata.gz')) || fs.existsSync(path.join(rootDir, 'data', 'tessdata', 'hin.traineddata'));
+    const bundledLangs = [hasEng ? 'eng' : null, hasHin ? 'hin' : null].filter(Boolean);
+    console.log(
+      `OCR Data : ${bundledLangs.length > 0 ? `OK (${bundledLangs.join('+')})` : 'Not bundled (Tesseract.js downloads traineddata on first use, or populated from @tesseract.js-data/*)'}`
+    );
     for (const bin of ['ffmpeg', 'ffprobe', 'tesseract', 'exiftool', 'tshark', 'python3', 'git']) {
       const found = checkBinary(bin);
       console.log(`${bin.padEnd(9)}: ${found ? `installed (${found})` : 'optional / not found'}`);

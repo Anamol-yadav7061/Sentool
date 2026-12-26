@@ -18,30 +18,28 @@ import type {
 } from '../../src/types/mediaOsint.ts';
 
 function getProviderCred(providerId: string): { enabled: boolean; endpointUrl: string; apiKey: string; authHeader: string } {
-  let row:
-    | { enabled: number; endpoint_url: string; encrypted_key: string | null; auth_header: string | null }
-    | undefined;
   try {
-    row = db
+    const row = db
       .prepare(
         `SELECT p.enabled, p.endpoint_url, s.encrypted_key, s.auth_header
          FROM search_providers p
          LEFT JOIN provider_secrets s ON s.provider_id = p.id
          WHERE p.id = ?`
       )
-      .get(providerId) as typeof row;
+      .get(providerId) as
+      | { enabled: number; endpoint_url: string; encrypted_key: string | null; auth_header: string | null }
+      | undefined;
+    if (!row) return { enabled: false, endpointUrl: '', apiKey: '', authHeader: 'Authorization' };
+    return {
+      enabled: Boolean(row.enabled),
+      endpointUrl: row.endpoint_url || '',
+      apiKey: row.encrypted_key ? decryptSecret(row.encrypted_key) : '',
+      authHeader: row.auth_header || 'Authorization',
+    };
   } catch {
-    // Engine can be imported before initDatabase() (e.g. standalone unit tests);
-    // fail closed with no credentials rather than crashing.
+    // Database tables may not be initialized yet (e.g., direct module import in unit tests)
     return { enabled: false, endpointUrl: '', apiKey: '', authHeader: 'Authorization' };
   }
-  if (!row) return { enabled: false, endpointUrl: '', apiKey: '', authHeader: 'Authorization' };
-  return {
-    enabled: Boolean(row.enabled),
-    endpointUrl: row.endpoint_url || '',
-    apiKey: row.encrypted_key ? decryptSecret(row.encrypted_key) : '',
-    authHeader: row.auth_header || 'Authorization',
-  };
 }
 
 function normalizeDomainInput(raw: string): string {

@@ -11,29 +11,57 @@ permissions:
 
 jobs:
   build-linux:
+    name: Build Linux (.deb + x86_64 tarball)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - run: bash -n scripts/*.sh && npm run lint && npm test && npm run build
+      - run: bash scripts/build-deb.sh
+      - run: |
+          mkdir -p release data/tessdata
+          VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          tar -czf "release/sentool-${VERSION}-linux-x86_64.tar.gz" \
+            dist server server.ts scripts public package.json data/tessdata .env.example README.md README_EN.md README_HI.md LICENSE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: release/*
+
+  build-linux-arm64:
+    name: Build Linux (.deb + arm64 tarball)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
       - run: npm run lint && npm test && npm run build
       - run: bash scripts/build-deb.sh
       - run: |
+          mkdir -p release data/tessdata
           VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
-          mkdir -p data/tessdata
-          tar -czf "release/sentool-${VERSION}-linux-x86_64.tar.gz" dist server server.ts scripts public package.json data/tessdata .env.example README.md README_EN.md README_HI.md LICENSE
+          tar -czf "release/sentool-${VERSION}-linux-arm64.tar.gz" \
+            dist server server.ts scripts public package.json data/tessdata .env.example README.md README_EN.md README_HI.md LICENSE
       - uses: actions/upload-artifact@v4
         with:
-          name: release-linux
+          name: release-linux-arm64
           path: release/*
 
   build-windows:
+    name: Build Windows 10/11 Portable ZIP
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
@@ -45,7 +73,7 @@ jobs:
           Copy-Item -Recurse -Force dist, server, scripts, public, package.json, server.ts, .env.example, README.md, README_EN.md, README_HI.md, LICENSE release/stage/
           if (Test-Path data/tessdata) {
             New-Item -ItemType Directory -Force -Path release/stage/data/tessdata | Out-Null
-            Copy-Item -Recurse -Force data/tessdata/* release/stage/data/tessdata/
+            Copy-Item -Recurse -Force data/tessdata/* release/stage/data/tessdata/ -ErrorAction SilentlyContinue
           }
           @"
           @echo off
@@ -61,28 +89,72 @@ jobs:
           name: release-windows
           path: release/*.zip
 
-  build-macos:
-    runs-on: macos-latest
+  build-termux-pwa:
+    name: Build Android Termux / NetHunter PWA Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: |
+          mkdir -p release
+          VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          tar -czf "release/sentool-${VERSION}-android-termux-pwa.tar.gz" \
+            dist scripts/install-termux.sh scripts/install-nethunter.sh scripts/sentool-cli.mjs README_EN.md README_HI.md INSTALLATION_EN.md INSTALLATION_HI.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-termux-pwa
+          path: release/*.tar.gz
+
+  build-macos:
+    name: Build macOS ARM64 Portable (non-blocking)
+    runs-on: macos-latest
+    timeout-minutes: 15
+    # macOS GitHub-hosted runners can stay queued for long periods; do not block releases.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
       - run: npm run lint && npm test && npm run build
       - run: |
           VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
-          mkdir -p release
-          mkdir -p data/tessdata
-          tar -czf "release/sentool-${VERSION}-macos-arm64.tar.gz" dist server server.ts scripts public package.json data/tessdata .env.example README.md README_EN.md README_HI.md LICENSE
+          mkdir -p release/stage
+          cp -r dist server scripts public package.json server.ts .env.example README.md README_EN.md README_HI.md LICENSE release/stage/
+          if [ -d "data/tessdata" ]; then
+            mkdir -p release/stage/data/tessdata
+            cp -r data/tessdata/* release/stage/data/tessdata/ 2>/dev/null || true
+          fi
+          cat > release/stage/start-sentool.command <<'EOF'
+          #!/usr/bin/env bash
+          cd "$(dirname "$0")"
+          export SENTOOL_HOST=127.0.0.1
+          export PORT=3000
+          open "http://127.0.0.1:3000" >/dev/null 2>&1 || true
+          exec node server.ts --prod
+          EOF
+          chmod +x release/stage/start-sentool.command
+          tar -czf "release/sentool-${VERSION}-macos-arm64.tar.gz" -C release/stage .
+          rm -rf release/stage
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos
           path: release/*.tar.gz
 
   publish-release:
-    needs: [build-linux, build-windows, build-macos]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux, build-linux-arm64, build-windows, build-termux-pwa, build-macos]
+    if: >-
+      always() &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      needs.build-linux.result == 'success' &&
+      needs.build-windows.result == 'success' &&
+      needs.build-termux-pwa.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -93,8 +165,20 @@ jobs:
           mkdir -p out
           find artifacts -type f -exec cp {} out/ \;
           cd out && sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
       - name: Publish GitHub Release with verified assets
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ## SENTOOL v1.0.0 — Verified Cross-Platform Release
+
+            - **Linux / Kali Linux (`x86_64` & `arm64` when runner available)**: Install `.deb` via `sudo apt install ./sentool_1.0.0_*.deb`, or extract tarball and run `SENTOOL_HOST=127.0.0.1 PORT=3000 npm run start`.
+            - **Windows 10/11 (Portable ZIP)**: Extract and run `start-sentool.bat` (requires Node.js 22+).
+            - **Android Termux & Kali NetHunter (ARM64)**: Extract `android-termux-pwa.tar.gz` or clone repo and run `bash scripts/install-termux.sh` / `bash scripts/install-nethunter.sh`.
+            - **macOS (`arm64`)**: Included automatically when the macOS runner completes within the timeout window; otherwise run `release-macos.yml` manually.
+            - **Android APK / Signed EXE / Signed DMG / iOS IPA**: Not bundled in this release because SENTOOL's backend requires Express + `node:sqlite` (Node.js 22+) and native signing toolchains. See `BUILD_GUIDE.md`.
+
+            Verify downloads with `sha256sum -c SHA256SUMS.txt`.
           files: out/*

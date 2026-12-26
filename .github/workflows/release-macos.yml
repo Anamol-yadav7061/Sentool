@@ -13,6 +13,7 @@ jobs:
   macos-portable:
     name: Build & Package macOS (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -23,10 +24,10 @@ jobs:
             arch: x86_64
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
 
@@ -46,7 +47,7 @@ jobs:
           cp -r dist server scripts public package.json server.ts .env.example README.md README_EN.md README_HI.md LICENSE release/stage/
           if [ -d "data/tessdata" ]; then
             mkdir -p release/stage/data/tessdata
-            cp -r data/tessdata/* release/stage/data/tessdata/
+            cp -r data/tessdata/* release/stage/data/tessdata/ 2>/dev/null || true
           fi
           cat > release/stage/start-sentool.command <<'EOF'
           #!/usr/bin/env bash

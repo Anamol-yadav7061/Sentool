@@ -15,12 +15,13 @@ jobs:
   validate-android-termux:
     name: Validate Termux/NetHunter Scripts & PWA Bundle
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
 
@@ -50,23 +51,16 @@ jobs:
           test -f dist/pwa-maskable-512x512.png
           test -f dist/apple-touch-icon.png
 
+      - name: Package Termux & PWA companion archive
+        run: |
+          mkdir -p release
+          VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          tar -czf "release/sentool-${VERSION}-android-termux-pwa.tar.gz" \
+            dist scripts/install-termux.sh scripts/install-nethunter.sh scripts/sentool-cli.mjs README_EN.md README_HI.md INSTALLATION_EN.md INSTALLATION_HI.md
+
       - name: Upload Android/Termux/NetHunter companion bundle
         uses: actions/upload-artifact@v4
         with:
           name: sentool-android-termux-pwa
-          path: |
-            dist/
-            scripts/install-termux.sh
-            scripts/install-nethunter.sh
-            scripts/sentool-cli.mjs
+          path: release/*.tar.gz
           retention-days: 30
-
-  android-apk-signing-note:
-    name: Signed APK Prerequisite Notice
-    runs-on: ubuntu-latest
-    needs: validate-android-termux
-    steps:
-      - name: Document signed APK external requirement
-        run: |
-          echo "Signed Android APK/AAB requires initializing Capacitor/Android project + release keystore secrets."
-          echo "See BUILD_GUIDE.md for exact reproducible APK build commands."

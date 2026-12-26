@@ -33,8 +33,10 @@ SENTOOL is a local-first, online-capable Universal OSINT, Visual Intelligence, M
 | **Kali NetHunter** | `scripts/install-nethunter.sh` | Non-root ARM64 CLI & localhost mode |
 | **Windows 10/11** | Portable `.zip` (`release-windows.yml`) | Signed `.exe`/`.msi` require Tauri/WiX & signing cert |
 | **macOS (Intel / Apple Silicon)** | Portable `.tar.gz` (`release-macos.yml`) | Signed `.dmg` requires Apple Developer ID |
-| **Android APK / iOS IPA** | PWA ready + CI validation workflows | Signed native binaries require Capacitor + SDKs + signing keys |
+| **Android APK / iOS IPA** | PWA ready; `release-apk.yml` checks for native Gradle project | No bare WebView APK (backend needs Node.js 22+ / Termux); signed native apps require Capacitor + SDKs + your own signing keys |
 | **Docker** | `Dockerfile` + `docker-compose.yml` | Bound to `127.0.0.1:3000` by default |
+
+> **OCR Language Data**: Local `eng` and `hin` packs live in `data/tessdata/*.traineddata.gz` (copied automatically from `@tesseract.js-data/*` when available; otherwise downloaded by Tesseract.js on first use). Run `node scripts/sentool-cli.mjs doctor` to check local status.
 
 ## Limitations & Responsible Use
 - Never bypass logins, CAPTCHAs, paywalls, or anti-bot protections.

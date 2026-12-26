@@ -1,24 +1,63 @@
-name: Build and Release APK
+name: Android APK Readiness Check (Standalone)
+
+# IMPORTANT:
+# SENTOOL previously referenced Master-Automation-Android's reusable APK workflow,
+# which hardcoded an unrelated package ID and expected Master-Automation's KEYSTORE_BASE64.
+# That call has been removed intentionally.
+#
+# SENTOOL's backend requires Express + built-in node:sqlite (Node.js 22+).
+# A plain Android WebView cannot execute the Node.js backend; shipping a bare WebView APK
+# would fail all API calls and falsely appear "offline".
+#
+# Recommended Android modes:
+#   1. Termux + localhost server (scripts/install-termux.sh) + Chrome/Brave PWA
+#   2. Future Capacitor Android wrapper with explicit remote/Termux backend configuration
 
 on:
-  push:
-    branches: [main, master]
-    paths-ignore:
-      - '.github/**'
-      - '**/*.md'
   workflow_dispatch:
-    inputs:
-      note:
-        description: 'Optional release note'
-        required: false
-        default: ''
+  push:
+    paths:
+      - "android/**"
+      - "gradlew"
+      - ".github/workflows/release-apk.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  apk_release:
-    uses: Anamol-yadav7061/Master-Automation-Android/.github/workflows/apk-release-reusable.yml@main
-    secrets: inherit
-    with:
-      note: ${{ github.event.inputs.note || '' }}
+  check-android-project:
+    name: Check Native Android Project Presence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Detect real SENTOOL Android Gradle project
+        id: detect
+        run: |
+          if [ -f "./gradlew" ] && [ -f "./android/app/src/main/AndroidManifest.xml" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Real Android project detected."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "STATUS: No native Android Gradle project (./gradlew + android/app/src/main/AndroidManifest.xml) exists in SENTOOL."
+            echo "SKIPPED honestly: No fake or bare WebView APK was built, and no external repo keystore secret is requested."
+            echo "For Android today, use Chrome/Brave PWA or run scripts/install-termux.sh inside Termux (ARM64)."
+            echo "See BUILD_GUIDE.md for Capacitor + Android SDK + keystore setup instructions."
+          fi
+
+      - name: Build debug APK (only when real Android project exists)
+        if: steps.detect.outputs.ready == 'true'
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+          ls -lh android/app/build/outputs/apk/debug/*.apk
+
+      - name: Upload debug APK artifact
+        if: steps.detect.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentool-android-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 30

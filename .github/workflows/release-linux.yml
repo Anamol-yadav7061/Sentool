@@ -13,6 +13,7 @@ jobs:
   linux-packages:
     name: Build Linux & Kali Packages (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -23,10 +24,10 @@ jobs:
             arch: arm64
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
 
@@ -47,7 +48,7 @@ jobs:
 
       - name: Build portable Linux tarball
         run: |
-          mkdir -p release
+          mkdir -p release data/tessdata
           VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
           mkdir -p data/tessdata
           tar -czf "release/sentool-${VERSION}-linux-${{ matrix.arch }}.tar.gz" \

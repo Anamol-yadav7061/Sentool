@@ -13,12 +13,13 @@ jobs:
   windows-portable:
     name: Build & Package Windows 10/11 Portable ZIP
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
 
@@ -39,7 +40,7 @@ jobs:
           Copy-Item -Recurse -Force dist, server, scripts, public, package.json, server.ts, .env.example, README.md, README_EN.md, README_HI.md, LICENSE release/stage/
           if (Test-Path data/tessdata) {
             New-Item -ItemType Directory -Force -Path release/stage/data/tessdata | Out-Null
-            Copy-Item -Recurse -Force data/tessdata/* release/stage/data/tessdata/
+            Copy-Item -Recurse -Force data/tessdata/* release/stage/data/tessdata/ -ErrorAction SilentlyContinue
           }
           @"
           @echo off
